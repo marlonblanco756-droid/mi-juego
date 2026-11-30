@@ -1,614 +1,574 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Red Social P2P Efímera</title>
-    <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-        body {
-            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-            background: #0f0f13;
-            color: #e4e4e7;
-            display: flex;
-            justify-content: center;
-            padding: 20px;
-            min-height: 100vh;
-        }
-        .app {
-            width: 100%;
-            max-width: 700px;
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
-        }
-        header {
-            background: #1a1a22;
-            border-radius: 16px;
-            padding: 20px 24px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 12px;
-            border: 1px solid #2a2a35;
-        }
-        .user-info h2 {
-            font-size: 1.2rem;
-            font-weight: 600;
-            color: #a78bfa;
-        }
-        .user-info p {
-            font-size: 0.8rem;
-            color: #8b8b9e;
-            margin-top: 4px;
-            font-family: monospace;
-            word-break: break-all;
-        }
-        .online-badge {
-            background: #22c55e22;
-            color: #4ade80;
-            border: 1px solid #22c55e44;
-            padding: 4px 12px;
-            border-radius: 20px;
-            font-size: 0.8rem;
-            font-weight: 500;
-        }
-        .card {
-            background: #1a1a22;
-            border-radius: 16px;
-            padding: 20px 24px;
-            border: 1px solid #2a2a35;
-        }
-        .card h3 {
-            font-size: 1rem;
-            margin-bottom: 16px;
-            color: #c4c4d0;
-            font-weight: 500;
-        }
-        textarea, input {
-            width: 100%;
-            background: #0f0f13;
-            border: 1px solid #2a2a35;
-            border-radius: 12px;
-            padding: 14px 16px;
-            color: #e4e4e7;
-            font-size: 0.95rem;
-            font-family: inherit;
-            resize: vertical;
-            outline: none;
-            transition: border-color 0.2s;
-        }
-        textarea:focus, input:focus {
-            border-color: #a78bfa;
-        }
-        textarea {
-            min-height: 80px;
-        }
-        button {
-            background: #a78bfa;
-            color: #0f0f13;
-            border: none;
-            border-radius: 12px;
-            padding: 12px 24px;
-            font-weight: 600;
-            font-size: 0.95rem;
-            cursor: pointer;
-            transition: background 0.2s, opacity 0.2s;
-            margin-top: 12px;
-        }
-        button:hover {
-            background: #c4b5fd;
-        }
-        button:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-        }
-        #auth-section {
-            text-align: center;
-            padding: 60px 20px;
-        }
-        #auth-section h1 {
-            font-size: 2rem;
-            margin-bottom: 8px;
-            background: linear-gradient(135deg, #a78bfa, #22d3ee);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-        }
-        #auth-section p {
-            color: #8b8b9e;
-            margin-bottom: 24px;
-        }
-        .auth-form {
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-            max-width: 360px;
-            margin: 0 auto;
-        }
-        #feed {
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-        }
-        .post {
-            background: #0f0f13;
-            border-radius: 12px;
-            padding: 16px;
-            border: 1px solid #2a2a35;
-        }
-        .post-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 8px;
-            font-size: 0.85rem;
-        }
-        .post-author {
-            color: #a78bfa;
-            font-weight: 600;
-        }
-        .post-time {
-            color: #5a5a6e;
-            font-size: 0.75rem;
-        }
-        .post-content {
-            line-height: 1.5;
-            color: #d4d4dc;
-            word-break: break-word;
-        }
-        .post-actions {
-            margin-top: 10px;
-            display: flex;
-            gap: 8px;
-        }
-        .btn-small {
-            background: transparent;
-            border: 1px solid #2a2a35;
-            color: #8b8b9e;
-            padding: 6px 12px;
-            border-radius: 8px;
-            font-size: 0.75rem;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-        .btn-small:hover {
-            border-color: #a78bfa;
-            color: #a78bfa;
-        }
-        .chat-box {
-            display: none;
-            margin-top: 10px;
-            padding-top: 10px;
-            border-top: 1px solid #2a2a35;
-        }
-        .chat-box.active {
-            display: block;
-        }
-        .chat-box input {
-            padding: 10px 12px;
-            font-size: 0.85rem;
-        }
-        .chat-messages {
-            max-height: 120px;
-            overflow-y: auto;
-            margin-bottom: 8px;
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
-        }
-        .chat-msg {
-            font-size: 0.8rem;
-            padding: 6px 10px;
-            border-radius: 8px;
-            background: #1a1a22;
-        }
-        .chat-msg.self {
-            background: #a78bfa22;
-            align-self: flex-end;
-        }
-        .empty-state {
-            text-align: center;
-            padding: 40px;
-            color: #5a5a6e;
-            font-size: 0.9rem;
-        }
-        .peer-list {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 6px;
-            margin-top: 8px;
-        }
-        .peer-tag {
-            background: #2a2a35;
-            padding: 4px 10px;
-            border-radius: 20px;
-            font-size: 0.75rem;
-            color: #8b8b9e;
-            font-family: monospace;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Konoha Game · Inversiones 24/7</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI', Roboto, Helvetica, sans-serif; }
+  body {
+    background: linear-gradient(145deg,#0b1a0b 0%,#1a2e1a 100%);
+    min-height:100vh; display:flex; justify-content:center; padding:2rem 1rem;
+  }
+  .konoha-card {
+    max-width:1000px; width:100%; background:rgba(20,30,20,0.93);
+    border:1px solid #4a7a4a; border-radius:2.5rem; padding:2rem 2rem 2.5rem;
+    box-shadow:0 25px 40px rgba(0,0,0,0.7), 0 0 0 2px #2e5e2e inset; color:#e0f0e0;
+  }
+  h1 {
+    font-size:2.3rem; font-weight:800; text-align:center; color:#c3ffb0;
+    text-shadow:0 0 15px #4caf50, 0 0 30px #1e3b1e; margin-bottom:1rem;
+    display:flex; align-items:center; justify-content:center; gap:10px;
+  }
+  h1 span { font-size:2.6rem; }
+  .welcome-text {
+    background:#1f2f1f; border-left:8px solid #7bc96f; padding:1.3rem 1.8rem;
+    border-radius:30px; margin:1rem 0 2rem; font-size:1.05rem; line-height:1.6;
+    color:#d4ecd4; box-shadow:0 5px 15px rgba(0,0,0,0.5);
+  }
+  .welcome-text strong { color:#b5ff9b; }
+  .welcome-text .highlight { color:#f5e56b; font-weight:600; }
+
+  .seccion {
+    background:#142014; border-radius:32px; padding:1.8rem; margin:1.5rem 0;
+    border:1px solid #4a7a4a; box-shadow:0 8px 0 #0b130b, 0 10px 25px rgba(0,0,0,0.5);
+    display:none; /* ocultas por defecto; .visible las muestra */
+  }
+  .seccion.visible { display:block; }
+  .seccion-titulo {
+    font-size:1.55rem; font-weight:700; color:#c6ffb0; margin-bottom:1.1rem;
+    display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+    border-bottom:3px dashed #3e6b3e; padding-bottom:0.6rem;
+  }
+  .seccion-titulo i { font-size:1.6rem; font-style:normal; }
+
+  .input-wrapper { margin-bottom:1rem; }
+  .input-wrapper label {
+    display:block; font-weight:600; margin-bottom:0.5rem; color:#b1e6a0; font-size:1rem;
+  }
+  .input-wrapper input, .input-wrapper select {
+    width:100%; padding:0.95rem 1.3rem; font-size:1.05rem; background:#0e1a0e;
+    border:2px solid #3e6b3e; border-radius:60px; color:#e6ffe6; outline:none; transition:0.2s;
+  }
+  .input-wrapper input:focus, .input-wrapper select:focus { border-color:#a3d977; box-shadow:0 0 15px #7bc96f; }
+
+  .btn {
+    border:none; padding:1rem 2.2rem; font-size:1.1rem; font-weight:800;
+    border-radius:60px; cursor:pointer; transition:all 0.07s;
+    display:inline-flex; align-items:center; gap:10px; justify-content:center; flex-wrap:wrap;
+    white-space:nowrap;
+  }
+  .btn:active { transform:translateY(4px); }
+  .btn-verde { background:#7bc96f; color:#0a1a0a; box-shadow:0 7px 0 #3d6b3d, 0 8px 20px black; }
+  .btn-verde:active { box-shadow:0 2px 0 #3d6b3d; }
+  .btn-verde:disabled { opacity:0.5; cursor:not-allowed; transform:none; box-shadow:0 7px 0 #3d6b3d; }
+  .btn-amarillo { background:#f5e56b; color:#0a1a0a; box-shadow:0 7px 0 #a89b30, 0 8px 20px black; }
+  .btn-amarillo:active { box-shadow:0 2px 0 #a89b30; }
+  .btn-amarillo:disabled { opacity:0.5; cursor:not-allowed; transform:none; box-shadow:0 7px 0 #a89b30; }
+  .btn-azul { background:#4a9eff; color:#0a1a0a; box-shadow:0 7px 0 #2a5e9e, 0 8px 20px black; }
+  .btn-azul:active { box-shadow:0 2px 0 #2a5e9e; }
+  .btn-azul:disabled { opacity:0.5; cursor:not-allowed; transform:none; box-shadow:0 7px 0 #2a5e9e; }
+  .btn-rojo { background:#e56b6b; color:#0a1a0a; box-shadow:0 7px 0 #9e2a2a, 0 8px 20px black; }
+  .btn-rojo:active { box-shadow:0 2px 0 #9e2a2a; }
+
+  .btn-group { display:flex; gap:1rem; flex-wrap:wrap; margin-top:1rem; }
+
+  .id-display {
+    background:#0c160c; border-radius:60px; padding:1rem 1.5rem;
+    border:2px dashed #7bc96f; display:flex; flex-wrap:wrap;
+    align-items:center; justify-content:space-between; gap:0.8rem;
+    font-size:1rem; margin-top:1rem;
+  }
+  .id-display span:first-child { color:#a5e09f; font-weight:600; }
+  .id-value {
+    font-family:'Courier New', monospace; font-weight:800; font-size:1.4rem;
+    letter-spacing:2px; color:#f5e56b; background:#1a2a1a;
+    padding:0.25rem 1.2rem; border-radius:40px; border:1px solid #7bc96f;
+    word-break:break-all;
+  }
+
+  .aviso {
+    background:#1e2e1e; padding:0.9rem 1.3rem; border-radius:20px;
+    color:#c0ddc0; display:flex; align-items:flex-start; gap:12px;
+    flex-wrap:wrap; margin-top:1rem; font-size:0.98rem; line-height:1.5;
+  }
+  .aviso .icon { font-size:1.5rem; }
+  .aviso.alerta { background:#5e2e2e; border:2px solid #e56b6b; color:#ffb0b0; font-weight:600; }
+  .aviso.exito { background:#2e5e2e; border:2px solid #7bc96f; color:#ceffb0; font-weight:600; }
+  .aviso.info { background:#2e3e5e; border:2px solid #6b8fe5; color:#b0c9ff; }
+  .badge {
+    background:#2e5e2e; padding:0.15rem 0.9rem; border-radius:30px;
+    font-weight:600; color:#ceffb0; font-size:0.82rem; display:inline-block;
+  }
+
+  .grid-metodos {
+    display:grid; grid-template-columns:repeat(auto-fit, minmax(220px,1fr));
+    gap:1.1rem; margin-bottom:1.4rem;
+  }
+  .metodo-card {
+    background:#1d2b1d; border-radius:24px; padding:1.2rem;
+    border:2px solid #3e6b3e; cursor:pointer; transition:0.15s;
+  }
+  .metodo-card:hover { border-color:#b5ff9b; transform:translateY(-2px); }
+  .metodo-card.seleccionado {
+    border-color:#f5e56b; box-shadow:0 0 15px #b5ff9b, 0 0 0 3px #2e5e2e inset; background:#243324;
+  }
+  .metodo-card h4 { color:#b5ff9b; margin-bottom:0.4rem; font-size:1.1rem; }
+  .metodo-card p { color:#c0ddc0; font-size:0.9rem; line-height:1.4; }
+
+  .opciones-inversion { display:flex; flex-wrap:wrap; gap:0.7rem; margin:1rem 0 1.4rem; }
+  .opcion-inv {
+    background:#1e2e1e; border:2px solid #3e6b3e; color:#e0f0e0;
+    padding:0.65rem 1.1rem; border-radius:40px; cursor:pointer;
+    font-weight:700; transition:0.15s; font-size:0.9rem;
+  }
+  .opcion-inv:hover { border-color:#b5ff9b; }
+  .opcion-inv.seleccionado {
+    background:#7bc96f; color:#0a1a0a; border-color:#b5ff9b; box-shadow:0 0 12px #7bc96f;
+  }
+
+  .codigo-retiro {
+    font-family:'Courier New', monospace; font-size:1.7rem; font-weight:800;
+    letter-spacing:3px; color:#0a1a0a; background:#f5e56b;
+    padding:0.7rem 1.2rem; border-radius:20px; text-align:center;
+    margin:0.8rem 0; word-break:break-all; box-shadow:0 0 20px #f5e56b;
+  }
+
+  .datos-deposito {
+    background:#1e2e1e; border-radius:20px; padding:1.2rem 1.4rem;
+    margin-top:1rem; border-left:6px solid #7bc96f;
+  }
+  .datos-deposito h4 { color:#b5ff9b; margin-bottom:0.7rem; font-size:1.1rem; }
+  .datos-deposito p { color:#d4ecd4; font-size:0.98rem; line-height:1.7; word-break:break-word; }
+  .direccion-destacada {
+    font-family:'Courier New', monospace; background:#0a1a0a;
+    padding:0.35rem 0.8rem; border-radius:12px; color:#f5e56b;
+    display:inline-block; margin:0.3rem 0; border:1px solid #3e6b3e;
+    font-size:0.93rem; word-break:break-all;
+  }
+  .num-destino {
+    background:#f5e56b; color:#0a1a0a; font-weight:800;
+    padding:0.5rem 1.2rem; border-radius:12px; display:inline-block;
+    font-size:1.15rem; letter-spacing:1px; margin:0.4rem 0;
+  }
+
+  .explicacion {
+    background:#142014; border-radius:24px; padding:1.4rem 1.8rem;
+    margin:1.5rem 0 0; border:1px solid #4a7a4a; line-height:1.7; color:#d4ecd4;
+    font-size:0.97rem;
+  }
+  .explicacion h3 { color:#b5ff9b; margin-bottom:0.7rem; font-size:1.25rem; }
+  .explicacion ol { margin-left:1.3rem; margin-top:0.5rem; }
+  .explicacion li { margin-bottom:0.6rem; }
+  .explicacion .nota { color:#f5e56b; font-weight:600; }
+
+  footer {
+    text-align:center; margin-top:2.2rem; font-size:0.95rem; color:#6d8f6d;
+    border-top:1px solid #2d4a2d; padding-top:1.5rem;
+  }
+
+  @media (max-width:600px) {
+    .konoha-card { padding:1.3rem; }
+    h1 { font-size:1.7rem; }
+    .welcome-text { font-size:0.95rem; padding:1rem; }
+    .btn { width:100%; font-size:1rem; }
+    .codigo-retiro { font-size:1.3rem; letter-spacing:2px; }
+    .seccion { padding:1.2rem; }
+    .id-value { font-size:1.1rem; }
+  }
+</style>
 </head>
 <body>
-    <div class="app">
-        <!-- Sección de registro -->
-        <div id="auth-section" class="card">
-            <h1>🌐 Red Efímera</h1>
-            <p>Solo ves a quien está online. Nada se guarda en servidores.</p>
-            <div class="auth-form">
-                <input type="text" id="input-name" placeholder="Tu nombre (puede ser falso)" maxlength="20">
-                <input type="email" id="input-email" placeholder="Correo (opcional, cualquiera sirve)" maxlength="40">
-                <button id="btn-register">Entrar a la red</button>
-            </div>
-        </div>
+<main class="konoha-card">
+  <h1><span>🍃</span> Konoha Game <span>🍃</span></h1>
 
-        <!-- Sección principal (oculta al inicio) -->
-        <div id="main-section" style="display: none; flex-direction: column; gap: 20px;">
-            <header>
-                <div class="user-info">
-                    <h2 id="display-name">—</h2>
-                    <p id="display-id">ID: —</p>
-                </div>
-                <div>
-                    <span class="online-badge" id="online-count">0 online</span>
-                </div>
-            </header>
+  <div class="welcome-text">
+    <p><strong>¡Bienvenido a Konoha Game!</strong> Disponible <span class="highlight">24/7</span> para invertir tus <strong>USDT (BEP-20), Saldo Móvil o CUP</strong>. Deposita, espera y retira cuando quieras. Consulta las tarifas antes de invertir.</p>
+    <p style="margin-top:0.6rem;"><strong>💡 USDT:</strong> solo red <strong>BEP-20</strong>. No Tether (TRC-20/ERC-20).</p>
+  </div>
 
-            <div class="card">
-                <h3>📝 Nueva publicación</h3>
-                <textarea id="post-content" placeholder="¿Qué estás pensando? Solo lo verán los que estén conectados ahora..."></textarea>
-                <button id="btn-publish">Publicar</button>
-            </div>
+  <!-- ============ SECCIÓN 0: REGISTRO ============ -->
+  <div class="seccion visible" id="seccionRegistro">
+    <div class="seccion-titulo"><i>🆔</i> Regístrate para obtener tu ID</div>
+    <p style="margin-bottom:1rem;color:#c0ddc0;">Ingresa tu nombre y número de teléfono. La página generará y guardará tu ID automáticamente.</p>
+    <div class="input-wrapper">
+      <label for="nombreInput">📝 Nombre o alias:</label>
+      <input type="text" id="nombreInput" placeholder="Ej: Naruto Uzumaki">
+    </div>
+    <div class="input-wrapper">
+      <label for="telefonoInput">📱 Número de teléfono:</label>
+      <input type="tel" id="telefonoInput" placeholder="+53 ********">
+    </div>
+    <button class="btn btn-verde" id="registrarBtn"><span>⚡</span> Generar mi ID</button>
 
-            <div class="card">
-                <h3>📡 Publicaciones en vivo</h3>
-                <div class="peer-list" id="peer-list"></div>
-                <div id="feed" style="margin-top: 16px;">
-                    <div class="empty-state">Aún no hay publicaciones. Sé el primero.</div>
-                </div>
-            </div>
-        </div>
+    <div id="registroResultado" style="display:none;">
+      <div class="id-display">
+        <span>🆔 Tu ID Konoha:</span>
+        <span class="id-value" id="idValue">—</span>
+      </div>
+      <div class="aviso exito" id="avisoRegistro">
+        <span class="icon">✅</span>
+        <span>ID generado y guardado en este dispositivo. Úsalo para depositar y retirar.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ SECCIÓN 1: ACCIONES (DEPOSITAR / RETIRAR) ============ -->
+  <div class="seccion" id="seccionAcciones">
+    <div class="seccion-titulo"><i>🎮</i> Panel de inversor</div>
+    <div class="aviso info" style="margin-top:0;">
+      <span class="icon">👤</span>
+      <span>Inversor: <strong id="nombreMostrado">—</strong> · Teléfono: <strong id="telefonoMostrado">—</strong> · ID: <strong id="idMostrado">—</strong></span>
+    </div>
+    <div class="btn-group" style="margin-top:1.4rem;">
+      <button class="btn btn-verde" id="btnDepositar"><span>💰</span> Depositar (invertir)</button>
+      <button class="btn btn-amarillo" id="btnRetirar"><span>💸</span> Retirar (recoger)</button>
+    </div>
+  </div>
+
+  <!-- ============ SECCIÓN 2: DEPOSITAR (oculta hasta pulsar Depositar) ============ -->
+  <div class="seccion" id="seccionDepositar">
+    <div class="seccion-titulo"><i>💰</i> Nueva inversión · Depositar</div>
+
+    <p style="margin-bottom:0.8rem;color:#b5ff9b;font-weight:600;">1. Elige el método:</p>
+    <div class="grid-metodos" id="gridMetodos">
+      <div class="metodo-card" data-metodo="saldo"><h4>📱 Saldo Móvil</h4><p>Depósito por Saldo Móvil (SM).</p></div>
+      <div class="metodo-card" data-metodo="cup"><h4>🏦 CUP</h4><p>Transferencia bancaria en CUP.</p></div>
+      <div class="metodo-card" data-metodo="usdt"><h4>💎 USDT (BEP-20)</h4><p>Solo red Binance Smart Chain.</p></div>
     </div>
 
-    <!-- Cargar Trystero desde CDN -->
-    <script type="module">
-        import { joinRoom, selfId } from 'https://esm.run/trystero';
+    <div id="opcionesContainer">
+      <p style="color:#a5e09f;">👉 Selecciona un método para ver las tarifas.</p>
+    </div>
 
-        // ========== CONFIGURACIÓN ==========
-        const APP_ID = 'red-social-efimera-demo-v1'; // Identificador único de tu app
-        const ROOM_NAME = 'general'; // Sala principal
-        const MAX_POSTS = 50; // Límite de publicaciones guardadas localmente
-        const STORAGE_KEY_SESSION = 'red_efimera_session';
-        const STORAGE_KEY_POSTS = 'red_efimera_posts';
+    <div id="formOrigen" style="display:none;">
+      <div class="input-wrapper" id="wrapperOrigen">
+        <label id="labelOrigen">Dirección de origen:</label>
+        <input type="text" id="origenInput" placeholder="">
+      </div>
+    </div>
 
-        // ========== ESTADO GLOBAL ==========
-        let room = null;
-        let currentUser = null; // { name, email, chatId }
-        let localPosts = []; // Array de objetos { id, author, authorId, content, timestamp }
-        let chatMessages = {}; // { peerId: [ { text, from, timestamp } ] }
+    <div style="margin-top:1rem;">
+      <button class="btn btn-azul" id="abrirInversionBtn" disabled><span>🚀</span> Abrir inversión</button>
+    </div>
 
-        // ========== REFERENCIAS DOM ==========
-        const authSection = document.getElementById('auth-section');
-        const mainSection = document.getElementById('main-section');
-        const inputName = document.getElementById('input-name');
-        const inputEmail = document.getElementById('input-email');
-        const btnRegister = document.getElementById('btn-register');
-        const displayName = document.getElementById('display-name');
-        const displayId = document.getElementById('display-id');
-        const onlineCount = document.getElementById('online-count');
-        const peerList = document.getElementById('peer-list');
-        const postContent = document.getElementById('post-content');
-        const btnPublish = document.getElementById('btn-publish');
-        const feed = document.getElementById('feed');
+    <!-- Instrucciones finales (aparecen tras abrir inversión / volver del WhatsApp) -->
+    <div class="datos-deposito" id="datosDepositoFinal" style="display:none;">
+      <h4>📤 ¡Ya, deposita!</h4>
+      <p id="detalleDepositoFinal">—</p>
+    </div>
+  </div>
 
-        // ========== UTILIDADES ==========
-        function generateChatId() {
-            // Genera un ID corto y legible a partir de un UUID
-            const uuid = crypto.randomUUID();
-            return uuid.slice(0, 8) + '-' + uuid.slice(9, 13);
-        }
+  <!-- ============ SECCIÓN 3: RETIRAR ============ -->
+  <div class="seccion" id="seccionRetirar">
+    <div class="seccion-titulo"><i>💸</i> Retirar inversión</div>
+    <p style="margin-bottom:1rem;color:#c0ddc0;">Introduce el <strong>ID de retiro</strong> que recibiste al abrir tu inversión. Lo verificaremos y te lo pasaremos por WhatsApp.</p>
+    <div class="input-wrapper">
+      <label for="idRetiroInput">🔑 ID de retiro (ej: KNH-XXXX-XXXX-XXXX-AÑO):</label>
+      <input type="text" id="idRetiroInput" placeholder="KNH-XXXX-XXXX-XXXX-2026">
+    </div>
+    <button class="btn btn-rojo" id="abrirRetiroBtn"><span>📲</span> Abrir retiro por WhatsApp</button>
+    <div class="aviso info" style="margin-top:1rem;">
+      <span class="icon">🔒</span>
+      <span>Al abrir WhatsApp se enviará tu ID para que lo verifiquemos. Nosotros te pasaremos los datos de retiro.</span>
+    </div>
+    <div class="datos-deposito" id="datosRetiro" style="display:none;">
+      <h4>📨 Mensaje de retiro</h4>
+      <p id="detalleRetiro">—</p>
+    </div>
+  </div>
 
-        function formatTime(ts) {
-            const d = new Date(ts);
-            return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-        }
+  <!-- ============ SECCIÓN 4: EXPLICACIÓN ============ -->
+  <div class="seccion visible" id="seccionExplicacion">
+    <div class="seccion-titulo"><i>📖</i> ¿Cómo funciona?</div>
+    <div class="explicacion" style="margin:0;">
+      <ol>
+        <li><strong>Regístrate:</strong> Pon tu nombre y teléfono. La página genera y guarda tu ID en el dispositivo.</li>
+        <li><strong>Depositar:</strong> Pulsa "Depositar", elige método (SM/CUP/USDT), tarifa y tu dirección de origen. Pulsa "Abrir inversión": se genera un <span class="nota">ID de retiro aleatorio</span> y se abre WhatsApp con los datos para enviarlos.</li>
+        <li><strong>Deposita:</strong> Al volver, la página te dice a dónde enviar: SM al <strong>54530303</strong>, CUP a la cuenta <strong>9205-0699-9432-0819</strong>, USDT BEP-20 (dirección pendiente · <strong>*</strong>).</li>
+        <li><strong>Retirar:</strong> Pulsa "Retirar", introduce el ID de retiro que te dimos. Se abre WhatsApp para que verifiquemos y te pasemos los datos.</li>
+      </ol>
+      <p style="margin-top:0.8rem;">🔒 USDT solo por <strong>BEP-20</strong>. Guarda siempre tu ID de retiro.</p>
+    </div>
+  </div>
 
-        function saveSession() {
-            if (currentUser) {
-                localStorage.setItem(STORAGE_KEY_SESSION, JSON.stringify(currentUser));
-            }
-        }
+  <footer>Konoha Game · Inversiones 24/7 · Retira cuando quieras</footer>
+</main>
 
-        function loadSession() {
-            const raw = localStorage.getItem(STORAGE_KEY_SESSION);
-            if (raw) {
-                try {
-                    return JSON.parse(raw);
-                } catch (e) { return null; }
-            }
-            return null;
-        }
+<script>
+(function(){
+  // ===== CONFIG =====
+  const WHATSAPP_NEGOCIO = '5354530303'; // número del negocio para recibir mensajes (54530303 con prefijo Cuba)
+  const DESTINOS = {
+    saldo: '54530303',
+    cup: '9205-0699-9432-0819',
+    usdt: '*' // pendiente
+  };
+  const TARIFAS = {
+    saldo: [
+      { monto:100, ganancia:'+1 SM/día · 1 mes = 130 SM' },
+      { monto:250, ganancia:'+2.5 SM/día · 1 mes = 310 SM' },
+      { monto:500, ganancia:'+5 SM/día · 1 mes = 650 SM' },
+      { monto:1000, ganancia:'+10 SM/día · 1 mes = 1300 SM' }
+    ],
+    cup: [
+      { monto:100, ganancia:'+1 CUP/día · 1 mes = 130 CUP' },
+      { monto:250, ganancia:'+2.5 CUP/día · 1 mes = 310 CUP' },
+      { monto:500, ganancia:'+5 CUP/día · 1 mes = 650 CUP' },
+      { monto:1000, ganancia:'+10 CUP/día · 1 mes = 1300 CUP' },
+      { monto:5000, ganancia:'+50 CUP/día · 1 mes = 6500 CUP' },
+      { monto:10000, ganancia:'+100 CUP/día · 1 mes = 13000 CUP' },
+      { monto:20000, ganancia:'+200 CUP/día · 1 mes = 26000 CUP' }
+    ],
+    usdt: [
+      { monto:1, ganancia:'+0.05 USDT/día · 1 mes = 1.15 USDT' },
+      { monto:5, ganancia:'+0.25 USDT/día · 1 mes = 5.75 USDT' },
+      { monto:10, ganancia:'+0.50 USDT/día · 1 mes = 11.50 USDT' },
+      { monto:20, ganancia:'+1.00 USDT/día · 1 mes = 23.00 USDT' }
+    ]
+  };
+  const UNIDADES = { saldo:'SM', cup:'CUP', usdt:'USDT' };
+  const LABEL_ORIGEN = {
+    saldo: '📱 Tu número de teléfono (desde donde envías el SM):',
+    cup: '🏦 Tu cuenta bancaria (desde donde transfieres):',
+    usdt: '💎 Tu wallet USDT BEP-20 (desde donde envías):'
+  };
+  const PLACEHOLDER_ORIGEN = {
+    saldo: '+53 5XXXXXXX',
+    cup: 'Número de cuenta o tarjeta CUP',
+    usdt: '0x... (wallet BEP-20)'
+  };
 
-        function savePostsToStorage() {
-            // Guarda solo las últimas MAX_POSTS publicaciones
-            const toSave = localPosts.slice(-MAX_POSTS);
-            localStorage.setItem(STORAGE_KEY_POSTS, JSON.stringify(toSave));
-        }
+  // ===== ESTADO =====
+  let usuario = { nombre:'', telefono:'', id:'' };
+  let metodoSel = null;
+  let montoSel = null;
+  let idRetiroActual = null;
 
-        function loadPostsFromStorage() {
-            const raw = localStorage.getItem(STORAGE_KEY_POSTS);
-            if (raw) {
-                try {
-                    return JSON.parse(raw);
-                } catch (e) { return []; }
-            }
-            return [];
-        }
+  // ===== ELEMENTOS =====
+  const $ = id => document.getElementById(id);
+  const secRegistro = $('seccionRegistro');
+  const secAcciones = $('seccionAcciones');
+  const secDepositar = $('seccionDepositar');
+  const secRetirar = $('seccionRetirar');
+  const nombreInput = $('nombreInput');
+  const telefonoInput = $('telefonoInput');
+  const registrarBtn = $('registrarBtn');
+  const registroResultado = $('registroResultado');
+  const idValue = $('idValue');
 
-        // ========== LÓGICA DE PUBLICACIONES ==========
-        function addPostToLocal(post) {
-            // Evitar duplicados por ID
-            if (localPosts.some(p => p.id === post.id)) return false;
-            localPosts.push(post);
-            // Recortar a MAX_POSTS
-            if (localPosts.length > MAX_POSTS) {
-                localPosts = localPosts.slice(-MAX_POSTS);
-            }
-            savePostsToStorage();
-            renderFeed();
-            return true;
-        }
+  // ===== UTILIDADES =====
+  function generarID(nombre, telefono) {
+    const base = (nombre||'').trim().replace(/[^a-zA-Z0-9]/g,'').toUpperCase();
+    const pref = (base.length>=3 ? base.slice(0,4) : 'KONO').padEnd(4,'X');
+    const tel = (telefono||'').replace(/\D/g,'').slice(-4).padStart(4,'0');
+    const rand = Math.random().toString(36).substring(2,6).toUpperCase();
+    return `${pref}-${tel}-${rand}`;
+  }
+  function generarIDRetiro() {
+    const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let p1='',p2='',p3='';
+    for(let i=0;i<4;i++) p1+=chars[Math.floor(Math.random()*chars.length)];
+    for(let i=0;i<4;i++) p2+=chars[Math.floor(Math.random()*chars.length)];
+    for(let i=0;i<4;i++) p3+=chars[Math.floor(Math.random()*chars.length)];
+    return `KNH-${p1}-${p2}-${p3}-${new Date().getFullYear()}`;
+  }
+  function guardarUsuario() {
+    try { localStorage.setItem('konoha_usuario', JSON.stringify(usuario)); } catch(e){}
+  }
+  function cargarUsuario() {
+    try {
+      const raw = localStorage.getItem('konoha_usuario');
+      if (!raw) return false;
+      const u = JSON.parse(raw);
+      if (u && u.id && u.nombre) { usuario = u; return true; }
+    } catch(e){}
+    return false;
+  }
+  function abrirWhatsApp(mensaje) {
+    const url = `https://wa.me/${WHATSAPP_NEGOCIO}?text=${encodeURIComponent(mensaje)}`;
+    window.open(url, '_blank');
+  }
+  function mostrarPanelInversor() {
+    secRegistro.classList.remove('visible');
+    secAcciones.classList.add('visible');
+    $('nombreMostrado').textContent = usuario.nombre;
+    $('telefonoMostrado').textContent = usuario.telefono;
+    $('idMostrado').textContent = usuario.id;
+    secAcciones.scrollIntoView({behavior:'smooth',block:'start'});
+  }
 
-        function renderFeed() {
-            if (localPosts.length === 0) {
-                feed.innerHTML = '<div class="empty-state">Aún no hay publicaciones. Sé el primero.</div>';
-                return;
-            }
-            // Ordenar por timestamp descendente (más reciente primero)
-            const sorted = [...localPosts].sort((a, b) => b.timestamp - a.timestamp);
-            feed.innerHTML = sorted.map(post => `
-                <div class="post" data-post-id="${post.id}">
-                    <div class="post-header">
-                        <span class="post-author">${escapeHtml(post.author)}</span>
-                        <span class="post-time">${formatTime(post.timestamp)}</span>
-                    </div>
-                    <div class="post-content">${escapeHtml(post.content)}</div>
-                    <div class="post-actions">
-                        <button class="btn-small btn-chat" data-peer-id="${post.authorId}">💬 Chatear</button>
-                    </div>
-                    <div class="chat-box" id="chat-${post.authorId}">
-                        <div class="chat-messages" id="chat-msgs-${post.authorId}"></div>
-                        <input type="text" placeholder="Escribe un mensaje..." class="chat-input" data-peer-id="${post.authorId}">
-                    </div>
-                </div>
-            `).join('');
+  // ===== REGISTRO =====
+  registrarBtn.addEventListener('click', function(){
+    const nombre = nombreInput.value.trim();
+    const telefono = telefonoInput.value.trim();
+    if (!nombre) { alert('Escribe tu nombre o alias.'); nombreInput.focus(); return; }
+    if (!telefono) { alert('Escribe tu número de teléfono.'); telefonoInput.focus(); return; }
 
-            // Re-bind de eventos de chat
-            document.querySelectorAll('.btn-chat').forEach(btn => {
-                btn.addEventListener('click', (e) => {
-                    const peerId = e.target.dataset.peerId;
-                    if (!peerId) return;
-                    const box = document.getElementById(`chat-${peerId}`);
-                    if (box) box.classList.toggle('active');
-                });
-            });
+    usuario = { nombre, telefono, id: generarID(nombre, telefono) };
+    guardarUsuario();
 
-            document.querySelectorAll('.chat-input').forEach(input => {
-                input.addEventListener('keydown', (e) => {
-                    if (e.key === 'Enter' && e.target.value.trim()) {
-                        const peerId = e.target.dataset.peerId;
-                        sendChatMessage(peerId, e.target.value.trim());
-                        e.target.value = '';
-                    }
-                });
-            });
+    idValue.textContent = usuario.id;
+    registroResultado.style.display = 'block';
+    registrarBtn.disabled = true;
+    registrarBtn.innerHTML = '<span>✅</span> ID generado';
+    $('avisoRegistro').innerHTML = `<span class="icon">✅</span><span>ID <strong>${usuario.id}</strong> guardado en este dispositivo. Ya puedes depositar o retirar.</span>`;
 
-            // Renderizar mensajes de chat existentes
-            document.querySelectorAll('.chat-messages').forEach(el => {
-                const peerId = el.id.replace('chat-msgs-', '');
-                renderChatMessages(peerId);
-            });
-        }
+    setTimeout(() => { mostrarPanelInversor(); }, 1200);
+  });
 
-        function escapeHtml(text) {
-            const div = document.createElement('div');
-            div.textContent = text;
-            return div.innerHTML;
-        }
+  // Enter en los campos de registro
+  [nombreInput, telefonoInput].forEach(inp => {
+    inp.addEventListener('keypress', e => { if (e.key==='Enter'){ e.preventDefault(); registrarBtn.click(); } });
+  });
 
-        // ========== LÓGICA DE CHAT ==========
-        function sendChatMessage(targetPeerId, text) {
-            if (!room) return;
-            const msg = {
-                text,
-                from: currentUser.chatId,
-                fromName: currentUser.name,
-                timestamp: Date.now()
-            };
-            // Enviar al peer específico
-            if (chatAction) {
-                chatAction.send(msg, { target: targetPeerId });
-            }
-            // Guardar localmente
-            if (!chatMessages[targetPeerId]) chatMessages[targetPeerId] = [];
-            chatMessages[targetPeerId].push({ ...msg, self: true });
-            renderChatMessages(targetPeerId);
-        }
+  // ===== BOTONES PANEL =====
+  $('btnDepositar').addEventListener('click', () => {
+    secAcciones.classList.remove('visible');
+    secDepositar.classList.add('visible');
+    secRetirar.classList.remove('visible');
+    // reset estado depósito
+    metodoSel = null; montoSel = null;
+    document.querySelectorAll('#gridMetodos .metodo-card').forEach(c=>c.classList.remove('seleccionado'));
+    $('opcionesContainer').innerHTML = '<p style="color:#a5e09f;">👉 Selecciona un método para ver las tarifas.</p>';
+    $('formOrigen').style.display = 'none';
+    $('abrirInversionBtn').disabled = true;
+    $('datosDepositoFinal').style.display = 'none';
+    secDepositar.scrollIntoView({behavior:'smooth',block:'start'});
+  });
 
-        function receiveChatMessage(msg, peerId) {
-            const key = peerId; // Usamos el peerId del remitente como clave de conversación
-            if (!chatMessages[key]) chatMessages[key] = [];
-            chatMessages[key].push({
-                text: msg.text,
-                from: msg.from,
-                fromName: msg.fromName,
-                timestamp: msg.timestamp,
-                self: false
-            });
-            renderChatMessages(key);
+  $('btnRetirar').addEventListener('click', () => {
+    secAcciones.classList.remove('visible');
+    secRetirar.classList.add('visible');
+    secDepositar.classList.remove('visible');
+    $('idRetiroInput').value = '';
+    $('datosRetiro').style.display = 'none';
+    secRetirar.scrollIntoView({behavior:'smooth',block:'start'});
+  });
 
-            // Si el chat box no está abierto, mostrar notificación visual
-            const box = document.getElementById(`chat-${key}`);
-            if (box && !box.classList.contains('active')) {
-                // Parpadeo rápido
-                const btn = document.querySelector(`.btn-chat[data-peer-id="${key}"]`);
-                if (btn) {
-                    btn.style.borderColor = '#a78bfa';
-                    setTimeout(() => btn.style.borderColor = '', 1000);
-                }
-            }
-        }
+  // Volver al panel desde cualquier sección (botón implícito: re-registro ya no se ve)
+  // Añadimos botones "volver" rápidos en los títulos si se quiere, pero mantenemos simple.
 
-        function renderChatMessages(peerId) {
-            const container = document.getElementById(`chat-msgs-${peerId}`);
-            if (!container) return;
-            const msgs = chatMessages[peerId] || [];
-            container.innerHTML = msgs.map(m => `
-                <div class="chat-msg ${m.self ? 'self' : ''}">
-                    <strong>${escapeHtml(m.self ? 'Tú' : (m.fromName || 'Anónimo'))}:</strong> ${escapeHtml(m.text)}
-                </div>
-            `).join('');
-            container.scrollTop = container.scrollHeight;
-        }
+  // ===== MÉTODOS Y TARIFAS =====
+  $('gridMetodos').addEventListener('click', function(e){
+    const card = e.target.closest('.metodo-card');
+    if (!card) return;
+    document.querySelectorAll('#gridMetodos .metodo-card').forEach(c=>c.classList.remove('seleccionado'));
+    card.classList.add('seleccionado');
+    metodoSel = card.dataset.metodo;
+    montoSel = null;
+    $('abrirInversionBtn').disabled = true;
+    $('datosDepositoFinal').style.display = 'none';
 
-        // ========== INICIALIZACIÓN DE TRYSTERO ==========
-        let postAction = null;
-        let chatAction = null;
+    // Mostrar origen
+    $('formOrigen').style.display = 'block';
+    $('labelOrigen').textContent = LABEL_ORIGEN[metodoSel];
+    $('origenInput').placeholder = PLACEHOLDER_ORIGEN[metodoSel];
+    $('origenInput').value = '';
 
-        function initTrystero() {
-            room = joinRoom({ appId: APP_ID }, ROOM_NAME);
+    // Render tarifas
+    const lista = TARIFAS[metodoSel];
+    const unidad = UNIDADES[metodoSel];
+    let html = `<p style="color:#b5ff9b;font-weight:600;margin-bottom:0.5rem;">2. Elige la tarifa (${unidad}):</p><div class="opciones-inversion">`;
+    lista.forEach(item => {
+      html += `<button class="opcion-inv" data-monto="${item.monto}">${item.monto} ${unidad} <small style="font-weight:400;">· ${item.ganancia}</small></button>`;
+    });
+    html += `</div>`;
+    $('opcionesContainer').innerHTML = html;
 
-            // --- Acción para publicaciones ---
-            postAction = room.makeAction('post');
-            postAction.onMessage = (data, { peerId }) => {
-                // data: { id, author, authorId, content, timestamp }
-                if (data && data.id && data.content) {
-                    addPostToLocal(data);
-                }
-            };
+    document.querySelectorAll('.opcion-inv').forEach(btn => {
+      btn.addEventListener('click', function(){
+        document.querySelectorAll('.opcion-inv').forEach(b=>b.classList.remove('seleccionado'));
+        this.classList.add('seleccionado');
+        montoSel = parseInt(this.dataset.monto);
+        $('abrirInversionBtn').disabled = false;
+      });
+    });
+  });
 
-            // --- Acción para chat ---
-            chatAction = room.makeAction('chat');
-            chatAction.onMessage = (data, { peerId }) => {
-                if (data && data.text) {
-                    receiveChatMessage(data, peerId);
-                }
-            };
+  // ===== ABRIR INVERSIÓN (genera ID retiro + WhatsApp) =====
+  $('abrirInversionBtn').addEventListener('click', function(){
+    if (!metodoSel || !montoSel) { alert('Selecciona método y tarifa.'); return; }
+    const origen = $('origenInput').value.trim();
+    if (!origen) { alert('Indica tu dirección/número/cuenta de origen.'); $('origenInput').focus(); return; }
 
-            // --- Gestión de peers ---
-            room.onPeerJoin = (peerId) => {
-                updatePeerList();
-                // Enviar nuestras publicaciones existentes al nuevo peer
-                // para que vea lo que hay en el "feed" actual
-                const recentPosts = localPosts.slice(-MAX_POSTS);
-                if (recentPosts.length > 0) {
-                    recentPosts.forEach(p => {
-                        try { postAction.send(p, { target: peerId }); } catch (e) {}
-                    });
-                }
-            };
+    idRetiroActual = generarIDRetiro();
+    // Guardar en localStorage junto al usuario (la página lo guarda)
+    try {
+      const inversiones = JSON.parse(localStorage.getItem('konoha_inversiones')||'[]');
+      inversiones.push({
+        idRetiro: idRetiroActual,
+        usuarioId: usuario.id,
+        nombre: usuario.nombre,
+        telefono: usuario.telefono,
+        metodo: metodoSel,
+        monto: montoSel,
+        origen: origen,
+        fecha: new Date().toISOString()
+      });
+      localStorage.setItem('konoha_inversiones', JSON.stringify(inversiones));
+    } catch(e){}
 
-            room.onPeerLeave = (peerId) => {
-                updatePeerList();
-                // Limpiar mensajes de chat de ese peer? No, los dejamos por si vuelve.
-            };
+    // Mensaje WhatsApp con datos + ID retiro
+    const unidad = UNIDADES[metodoSel];
+    const destino = DESTINOS[metodoSel];
+    const mensaje =
+      `🍃 *Konoha Game - Nueva inversión*\n\n` +
+      `👤 Inversor: ${usuario.nombre}\n` +
+      `📱 Teléfono: ${usuario.telefono}\n` +
+      `🆔 ID Konoha: ${usuario.id}\n\n` +
+      `💰 Método: ${metodoSel.toUpperCase()} (${unidad})\n` +
+      `📊 Monto a invertir: ${montoSel} ${unidad}\n` +
+      `🔗 Dirección de origen: ${origen}\n` +
+      `📤 Destino de depósito: ${destino}\n\n` +
+      `🔑 *ID de retiro generado:* ${idRetiroActual}\n\n` +
+      `✅ Guarda este ID de retiro, lo necesitarás para retirar.`;
 
-            updatePeerList();
-        }
+    abrirWhatsApp(mensaje);
 
-        function updatePeerList() {
-            if (!room) return;
-            const peers = Object.keys(room.getPeers());
-            onlineCount.textContent = `${peers.length + 1} online`;
-            peerList.innerHTML = peers.map(id => 
-                `<span class="peer-tag">👤 ${id.slice(0, 8)}</span>`
-            ).join('');
-        }
+    // Mostrar instrucciones finales (por si el navegador no vuelve, ya están visibles)
+    $('detalleDepositoFinal').innerHTML = `
+      <strong>Método:</strong> ${metodoSel.toUpperCase()} (${unidad})<br>
+      <strong>Monto:</strong> ${montoSel} ${unidad}<br>
+      <strong>Tu origen:</strong> <span class="direccion-destacada">${origen}</span><br>
+      <strong>Envía el depósito a:</strong><br>
+      <span class="num-destino">${destino}</span><br>
+      <small style="color:#ffb0b0;">${metodoSel==='usdt'?'⚠️ Dirección USDT BEP-20 pendiente (*). No envíes hasta que te la demos.':'⚠️ Guarda tu ID de retiro: '+idRetiroActual}</small>
+    `;
+    $('datosDepositoFinal').style.display = 'block';
+    $('datosDepositoFinal').scrollIntoView({behavior:'smooth',block:'nearest'});
+  });
 
-        // ========== REGISTRO / SESIÓN ==========
-        function registerUser(name, email) {
-            const chatId = generateChatId();
-            currentUser = {
-                name: name || 'Anónimo',
-                email: email || 'no-email',
-                chatId: chatId
-            };
-            saveSession();
-            enterMainSection();
-        }
+  // ===== RETIRAR =====
+  $('abrirRetiroBtn').addEventListener('click', function(){
+    const idRet = $('idRetiroInput').value.trim().toUpperCase();
+    if (!idRet) { alert('Introduce tu ID de retiro.'); $('idRetiroInput').focus(); return; }
 
-        function enterMainSection() {
-            authSection.style.display = 'none';
-            mainSection.style.display = 'flex';
-            displayName.textContent = currentUser.name;
-            displayId.textContent = `ID de chat: ${currentUser.chatId}`;
+    const mensaje =
+      `🍃 *Konoha Game - Solicitud de retiro*\n\n` +
+      `👤 Inversor: ${usuario.nombre}\n` +
+      `📱 Teléfono: ${usuario.telefono}\n` +
+      `🆔 ID Konoha: ${usuario.id}\n` +
+      `🔑 ID de retiro: ${idRet}\n\n` +
+      `Por favor, verifiquen mi ID y pásenme los datos para retirar.`;
 
-            // Cargar publicaciones guardadas
-            localPosts = loadPostsFromStorage();
+    abrirWhatsApp(mensaje);
 
-            // Inicializar red P2P
-            initTrystero();
-            renderFeed();
-        }
+    $('detalleRetiro').innerHTML = `
+      <strong>Mensaje de retiro enviado por WhatsApp.</strong><br>
+      ID de retiro: <span class="direccion-destacada">${idRet}</span><br>
+      <small>El negocio verificará tu ID y te pasará los datos de retiro por el mismo chat.</small>
+    `;
+    $('datosRetiro').style.display = 'block';
+    $('datosRetiro').scrollIntoView({behavior:'smooth',block:'nearest'});
+  });
 
-        // ========== EVENT LISTENERS ==========
-        btnRegister.addEventListener('click', () => {
-            const name = inputName.value.trim();
-            if (!name) {
-                inputName.focus();
-                inputName.style.borderColor = '#ef4444';
-                setTimeout(() => inputName.style.borderColor = '', 1000);
-                return;
-            }
-            registerUser(name, inputEmail.value.trim());
-        });
+  // ===== AUTO-LOGIN si ya hay usuario guardado =====
+  if (cargarUsuario()) {
+    mostrarPanelInversor();
+  }
 
-        inputName.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter') btnRegister.click();
-        });
-        inputEmail.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter') btnRegister.click();
-        });
-
-        btnPublish.addEventListener('click', () => {
-            const content = postContent.value.trim();
-            if (!content) return;
-
-            const post = {
-                id: crypto.randomUUID(),
-                author: currentUser.name,
-                authorId: selfId, // peerId de Trystero
-                content: content,
-                timestamp: Date.now()
-            };
-
-            // Añadir localmente
-            addPostToLocal(post);
-
-            // Enviar a todos los peers
-            if (postAction) {
-                postAction.send(post);
-            }
-
-            postContent.value = '';
-        });
-
-        // ========== ARRANQUE ==========
-        // Verificar si hay sesión guardada
-        const savedSession = loadSession();
-        if (savedSession && savedSession.name && savedSession.chatId) {
-            currentUser = savedSession;
-            enterMainSection();
-        } else {
-            // Mostrar registro
-            authSection.style.display = 'block';
-            mainSection.style.display = 'none';
-        }
-    </script>
+})();
+</script>
 </body>
 </html>
