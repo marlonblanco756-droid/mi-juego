@@ -1,292 +1,614 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Recarga de Diamantes</title>
-<style>
-  * { box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
-  body {
-    background: linear-gradient(135deg, #1e3c72, #2a5298);
-    min-height: 100vh; margin: 0;
-    display: flex; justify-content: center; align-items: center;
-    padding: 20px;
-  }
-  .card {
-    background: #fff; border-radius: 16px;
-    padding: 30px; width: 100%; max-width: 450px;
-    box-shadow: 0 15px 40px rgba(0,0,0,0.3);
-  }
-  h1 { color: #1e3c72; text-align: center; margin-top: 0; font-size: 24px; }
-  .desc { color: #666; text-align: center; font-size: 14px; margin-bottom: 25px; }
-  label { display: block; margin: 15px 0 6px; font-weight: 600; color: #333; font-size: 14px; }
-  input, select {
-    width: 100%; padding: 12px; border: 1.5px solid #ddd;
-    border-radius: 8px; font-size: 15px; outline: none;
-  }
-  input:focus, select:focus { border-color: #2a5298; }
-  .price-box {
-    background: #f0f4ff; border-radius: 10px; padding: 15px;
-    margin-top: 20px; text-align: center;
-  }
-  .price-box .label { color: #555; font-size: 14px; }
-  .price-box .amount { font-size: 26px; font-weight: bold; color: #1e3c72; margin-top: 5px; }
-  .price-box .diamantes { font-size: 13px; color: #2a5298; margin-top: 4px; }
-  .buttons { display: flex; gap: 12px; margin-top: 20px; }
-  button {
-    flex: 1; padding: 14px; border: none; border-radius: 8px;
-    font-size: 16px; font-weight: bold; cursor: pointer; transition: 0.2s;
-  }
-  .btn-cancel { background: #eee; color: #555; }
-  .btn-cancel:hover { background: #ddd; }
-  .btn-accept { background: #25D366; color: #fff; }
-  .btn-accept:hover { background: #1ebe5b; }
-  .error { color: #d33; font-size: 13px; margin-top: 10px; text-align: center; }
-
-  /* ===== Selector de app (grid 2x2) ===== */
-  .app-selector {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-    margin-top: 10px;
-  }
-  .app-option {
-    padding: 12px 8px; border: 2px solid #ddd; border-radius: 8px;
-    text-align: center; cursor: pointer; font-size: 13px; font-weight: 600;
-    color: #555; transition: 0.2s; user-select: none;
-  }
-  .app-option:hover { border-color: #2a5298; }
-  .app-option.selected { border-color: #25D366; background: #e8f9ee; color: #128C7E; }
-  .app-option .ico { font-size: 22px; display: block; margin-bottom: 3px; }
-
-  /* ===== Modal de confirmación ===== */
-  .modal-bg {
-    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6);
-    justify-content: center; align-items: center; padding: 20px; z-index: 100;
-  }
-  .modal-bg.show { display: flex; }
-  .modal {
-    background: #fff; border-radius: 16px; padding: 28px;
-    max-width: 380px; width: 100%; text-align: center;
-    box-shadow: 0 20px 50px rgba(0,0,0,0.4);
-  }
-  .modal .icon { font-size: 50px; margin-bottom: 12px; }
-  .modal h3 { margin: 0 0 10px; color: #1e3c72; }
-  .modal p { color: #666; font-size: 14px; margin: 0 0 20px; line-height: 1.5; }
-  .modal .btn-cerrar {
-    width: 100%; padding: 13px; background: #25D366; color: #fff;
-    border: none; border-radius: 8px; font-size: 15px; font-weight: bold; cursor: pointer;
-  }
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Red Social P2P Efímera</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+            background: #0f0f13;
+            color: #e4e4e7;
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        .app {
+            width: 100%;
+            max-width: 700px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        header {
+            background: #1a1a22;
+            border-radius: 16px;
+            padding: 20px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            border: 1px solid #2a2a35;
+        }
+        .user-info h2 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #a78bfa;
+        }
+        .user-info p {
+            font-size: 0.8rem;
+            color: #8b8b9e;
+            margin-top: 4px;
+            font-family: monospace;
+            word-break: break-all;
+        }
+        .online-badge {
+            background: #22c55e22;
+            color: #4ade80;
+            border: 1px solid #22c55e44;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+        .card {
+            background: #1a1a22;
+            border-radius: 16px;
+            padding: 20px 24px;
+            border: 1px solid #2a2a35;
+        }
+        .card h3 {
+            font-size: 1rem;
+            margin-bottom: 16px;
+            color: #c4c4d0;
+            font-weight: 500;
+        }
+        textarea, input {
+            width: 100%;
+            background: #0f0f13;
+            border: 1px solid #2a2a35;
+            border-radius: 12px;
+            padding: 14px 16px;
+            color: #e4e4e7;
+            font-size: 0.95rem;
+            font-family: inherit;
+            resize: vertical;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        textarea:focus, input:focus {
+            border-color: #a78bfa;
+        }
+        textarea {
+            min-height: 80px;
+        }
+        button {
+            background: #a78bfa;
+            color: #0f0f13;
+            border: none;
+            border-radius: 12px;
+            padding: 12px 24px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: background 0.2s, opacity 0.2s;
+            margin-top: 12px;
+        }
+        button:hover {
+            background: #c4b5fd;
+        }
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        #auth-section {
+            text-align: center;
+            padding: 60px 20px;
+        }
+        #auth-section h1 {
+            font-size: 2rem;
+            margin-bottom: 8px;
+            background: linear-gradient(135deg, #a78bfa, #22d3ee);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        #auth-section p {
+            color: #8b8b9e;
+            margin-bottom: 24px;
+        }
+        .auth-form {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            max-width: 360px;
+            margin: 0 auto;
+        }
+        #feed {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .post {
+            background: #0f0f13;
+            border-radius: 12px;
+            padding: 16px;
+            border: 1px solid #2a2a35;
+        }
+        .post-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            font-size: 0.85rem;
+        }
+        .post-author {
+            color: #a78bfa;
+            font-weight: 600;
+        }
+        .post-time {
+            color: #5a5a6e;
+            font-size: 0.75rem;
+        }
+        .post-content {
+            line-height: 1.5;
+            color: #d4d4dc;
+            word-break: break-word;
+        }
+        .post-actions {
+            margin-top: 10px;
+            display: flex;
+            gap: 8px;
+        }
+        .btn-small {
+            background: transparent;
+            border: 1px solid #2a2a35;
+            color: #8b8b9e;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-small:hover {
+            border-color: #a78bfa;
+            color: #a78bfa;
+        }
+        .chat-box {
+            display: none;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid #2a2a35;
+        }
+        .chat-box.active {
+            display: block;
+        }
+        .chat-box input {
+            padding: 10px 12px;
+            font-size: 0.85rem;
+        }
+        .chat-messages {
+            max-height: 120px;
+            overflow-y: auto;
+            margin-bottom: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .chat-msg {
+            font-size: 0.8rem;
+            padding: 6px 10px;
+            border-radius: 8px;
+            background: #1a1a22;
+        }
+        .chat-msg.self {
+            background: #a78bfa22;
+            align-self: flex-end;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #5a5a6e;
+            font-size: 0.9rem;
+        }
+        .peer-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 8px;
+        }
+        .peer-tag {
+            background: #2a2a35;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            color: #8b8b9e;
+            font-family: monospace;
+        }
+    </style>
 </head>
 <body>
+    <div class="app">
+        <!-- Sección de registro -->
+        <div id="auth-section" class="card">
+            <h1>🌐 Red Efímera</h1>
+            <p>Solo ves a quien está online. Nada se guarda en servidores.</p>
+            <div class="auth-form">
+                <input type="text" id="input-name" placeholder="Tu nombre (puede ser falso)" maxlength="20">
+                <input type="email" id="input-email" placeholder="Correo (opcional, cualquiera sirve)" maxlength="40">
+                <button id="btn-register">Entrar a la red</button>
+            </div>
+        </div>
 
-<div class="card">
-  <h1>💎 Recarga de Diamantes</h1>
-  <p class="desc">Completa los datos para procesar tu recarga</p>
+        <!-- Sección principal (oculta al inicio) -->
+        <div id="main-section" style="display: none; flex-direction: column; gap: 20px;">
+            <header>
+                <div class="user-info">
+                    <h2 id="display-name">—</h2>
+                    <p id="display-id">ID: —</p>
+                </div>
+                <div>
+                    <span class="online-badge" id="online-count">0 online</span>
+                </div>
+            </header>
 
-  <label>ID de tu cuenta *</label>
-  <input type="text" id="idCuenta" placeholder="Ej: 123456789" required>
+            <div class="card">
+                <h3>📝 Nueva publicación</h3>
+                <textarea id="post-content" placeholder="¿Qué estás pensando? Solo lo verán los que estén conectados ahora..."></textarea>
+                <button id="btn-publish">Publicar</button>
+            </div>
 
-  <label>Correo electrónico (para confirmar por Gmail) *</label>
-  <input type="email" id="correo" placeholder="tucorreo@gmail.com" required>
-
-  <label>Paquete de diamantes *</label>
-  <select id="paquete"></select>
-
-  <label>Moneda de pago *</label>
-  <select id="moneda">
-    <option value="saldo">Saldo móvil</option>
-    <option value="cup">CUP</option>
-    <option value="usd">USD</option>
-    <option value="usdt">USDT</option>
-  </select>
-
-  <!-- ===== Selector de app (4 opciones) ===== -->
-  <label>¿Por dónde enviar el pedido? *</label>
-  <div class="app-selector">
-    <div class="app-option selected" data-app="whatsapp" onclick="seleccionarApp(this)">
-      <span class="ico">💬</span> WhatsApp
+            <div class="card">
+                <h3>📡 Publicaciones en vivo</h3>
+                <div class="peer-list" id="peer-list"></div>
+                <div id="feed" style="margin-top: 16px;">
+                    <div class="empty-state">Aún no hay publicaciones. Sé el primero.</div>
+                </div>
+            </div>
+        </div>
     </div>
-    <div class="app-option" data-app="business" onclick="seleccionarApp(this)">
-      <span class="ico">💼</span> WhatsApp Business
-    </div>
-    <div class="app-option" data-app="telegram" onclick="seleccionarApp(this)">
-      <span class="ico">✈️</span> Telegram
-    </div>
-    <div class="app-option" data-app="sms" onclick="seleccionarApp(this)">
-      <span class="ico">📱</span> SMS
-    </div>
-  </div>
 
-  <div class="price-box">
-    <div class="label">Total a pagar</div>
-    <div class="amount" id="precio">—</div>
-    <div class="diamantes" id="diamantesInfo"></div>
-  </div>
+    <!-- Cargar Trystero desde CDN -->
+    <script type="module">
+        import { joinRoom, selfId } from 'https://esm.run/trystero';
 
-  <div class="buttons">
-    <button class="btn-cancel" onclick="cancelar()">Cancelar</button>
-    <button class="btn-accept" onclick="aceptar()">Aceptar</button>
-  </div>
-  <div class="error" id="error"></div>
-</div>
+        // ========== CONFIGURACIÓN ==========
+        const APP_ID = 'red-social-efimera-demo-v1'; // Identificador único de tu app
+        const ROOM_NAME = 'general'; // Sala principal
+        const MAX_POSTS = 50; // Límite de publicaciones guardadas localmente
+        const STORAGE_KEY_SESSION = 'red_efimera_session';
+        const STORAGE_KEY_POSTS = 'red_efimera_posts';
 
-<!-- ===== Modal de confirmación ===== -->
-<div class="modal-bg" id="modalBg">
-  <div class="modal">
-    <div class="icon" id="modalIcon">✅</div>
-    <h3>¡Pedido preparado!</h3>
-    <p>Se abrirá <b id="appNombre">WhatsApp</b> con el mensaje listo.<br>
-       Solo pulsa <b>Enviar</b> para completar tu pedido.</p>
-    <button class="btn-cerrar" onclick="cerrarModal()">Entendido</button>
-  </div>
-</div>
+        // ========== ESTADO GLOBAL ==========
+        let room = null;
+        let currentUser = null; // { name, email, chatId }
+        let localPosts = []; // Array de objetos { id, author, authorId, content, timestamp }
+        let chatMessages = {}; // { peerId: [ { text, from, timestamp } ] }
 
-<script>
-  // ====== CONFIGURA AQUÍ TUS DATOS ======
-  const MI_WHATSAPP = "5354530303";   // WhatsApp / WhatsApp Business (sin + ni espacios)
-  const MI_TELEGRAM = "5354530303";   // Usuario o número de Telegram (sin @ ni +)
-  const MI_SMS      = "+5354530303";  // Número para SMS (con + y código país)
+        // ========== REFERENCIAS DOM ==========
+        const authSection = document.getElementById('auth-section');
+        const mainSection = document.getElementById('main-section');
+        const inputName = document.getElementById('input-name');
+        const inputEmail = document.getElementById('input-email');
+        const btnRegister = document.getElementById('btn-register');
+        const displayName = document.getElementById('display-name');
+        const displayId = document.getElementById('display-id');
+        const onlineCount = document.getElementById('online-count');
+        const peerList = document.getElementById('peer-list');
+        const postContent = document.getElementById('post-content');
+        const btnPublish = document.getElementById('btn-publish');
+        const feed = document.getElementById('feed');
 
-  // ====== TARIFAS ======
-  const TARIFAS = [
-    { diamantes: 110,  saldo: 220  },
-    { diamantes: 341,  saldo: 682  },
-    { diamantes: 572,  saldo: 1404 },
-    { diamantes: 1166, saldo: 2332 },
-    { diamantes: 2398, saldo: 4796 },
-    { diamantes: 6160, saldo: 12320 }
-  ];
+        // ========== UTILIDADES ==========
+        function generateChatId() {
+            // Genera un ID corto y legible a partir de un UUID
+            const uuid = crypto.randomUUID();
+            return uuid.slice(0, 8) + '-' + uuid.slice(9, 13);
+        }
 
-  const PRECIOS_USD_USDT = [1, 2.7, 4.8, 7.6, 13.9, 25.2];
+        function formatTime(ts) {
+            const d = new Date(ts);
+            return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        }
 
-  // ====== VARIABLES ======
-  const paqEl  = document.getElementById("paquete");
-  const monEl  = document.getElementById("moneda");
-  const precEl = document.getElementById("precio");
-  const diamEl = document.getElementById("diamantesInfo");
-  let appSeleccionada = "whatsapp";
+        function saveSession() {
+            if (currentUser) {
+                localStorage.setItem(STORAGE_KEY_SESSION, JSON.stringify(currentUser));
+            }
+        }
 
-  // ====== SELECTOR DE APP ======
-  function seleccionarApp(el) {
-    document.querySelectorAll(".app-option").forEach(o => o.classList.remove("selected"));
-    el.classList.add("selected");
-    appSeleccionada = el.dataset.app;
-  }
+        function loadSession() {
+            const raw = localStorage.getItem(STORAGE_KEY_SESSION);
+            if (raw) {
+                try {
+                    return JSON.parse(raw);
+                } catch (e) { return null; }
+            }
+            return null;
+        }
 
-  // ====== LLENAR PAQUETES ======
-  function llenarPaquetes() {
-    paqEl.innerHTML = "";
-    TARIFAS.forEach((t, i) => {
-      const opt = document.createElement("option");
-      opt.value = i;
-      opt.textContent = `${t.diamantes} diamantes`;
-      paqEl.appendChild(opt);
-    });
-  }
-  llenarPaquetes();
+        function savePostsToStorage() {
+            // Guarda solo las últimas MAX_POSTS publicaciones
+            const toSave = localPosts.slice(-MAX_POSTS);
+            localStorage.setItem(STORAGE_KEY_POSTS, JSON.stringify(toSave));
+        }
 
-  // ====== CALCULAR PRECIO ======
-  function calcularPrecio() {
-    const idx    = parseInt(paqEl.value);
-    const moneda = monEl.value;
-    const t      = TARIFAS[idx];
-    let precioTexto = "";
+        function loadPostsFromStorage() {
+            const raw = localStorage.getItem(STORAGE_KEY_POSTS);
+            if (raw) {
+                try {
+                    return JSON.parse(raw);
+                } catch (e) { return []; }
+            }
+            return [];
+        }
 
-    if (moneda === "saldo") {
-      precioTexto = `${t.saldo} de saldo`;
-    } else if (moneda === "cup") {
-      precioTexto = `${t.saldo * 4} CUP`;
-    } else if (moneda === "usd") {
-      precioTexto = `$${PRECIOS_USD_USDT[idx].toFixed(2)} USD`;
-    } else if (moneda === "usdt") {
-      precioTexto = `${PRECIOS_USD_USDT[idx].toFixed(2)} USDT`;
-    }
+        // ========== LÓGICA DE PUBLICACIONES ==========
+        function addPostToLocal(post) {
+            // Evitar duplicados por ID
+            if (localPosts.some(p => p.id === post.id)) return false;
+            localPosts.push(post);
+            // Recortar a MAX_POSTS
+            if (localPosts.length > MAX_POSTS) {
+                localPosts = localPosts.slice(-MAX_POSTS);
+            }
+            savePostsToStorage();
+            renderFeed();
+            return true;
+        }
 
-    precEl.textContent = precioTexto;
-    diamEl.textContent = `Recibirás ${t.diamantes} diamantes`;
-  }
+        function renderFeed() {
+            if (localPosts.length === 0) {
+                feed.innerHTML = '<div class="empty-state">Aún no hay publicaciones. Sé el primero.</div>';
+                return;
+            }
+            // Ordenar por timestamp descendente (más reciente primero)
+            const sorted = [...localPosts].sort((a, b) => b.timestamp - a.timestamp);
+            feed.innerHTML = sorted.map(post => `
+                <div class="post" data-post-id="${post.id}">
+                    <div class="post-header">
+                        <span class="post-author">${escapeHtml(post.author)}</span>
+                        <span class="post-time">${formatTime(post.timestamp)}</span>
+                    </div>
+                    <div class="post-content">${escapeHtml(post.content)}</div>
+                    <div class="post-actions">
+                        <button class="btn-small btn-chat" data-peer-id="${post.authorId}">💬 Chatear</button>
+                    </div>
+                    <div class="chat-box" id="chat-${post.authorId}">
+                        <div class="chat-messages" id="chat-msgs-${post.authorId}"></div>
+                        <input type="text" placeholder="Escribe un mensaje..." class="chat-input" data-peer-id="${post.authorId}">
+                    </div>
+                </div>
+            `).join('');
 
-  paqEl.addEventListener("change", calcularPrecio);
-  monEl.addEventListener("change", calcularPrecio);
-  calcularPrecio();
+            // Re-bind de eventos de chat
+            document.querySelectorAll('.btn-chat').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const peerId = e.target.dataset.peerId;
+                    if (!peerId) return;
+                    const box = document.getElementById(`chat-${peerId}`);
+                    if (box) box.classList.toggle('active');
+                });
+            });
 
-  // ====== ACEPTAR ======
-  function aceptar() {
-    const id     = document.getElementById("idCuenta").value.trim();
-    const correo = document.getElementById("correo").value.trim();
-    const idx    = parseInt(paqEl.value);
-    const t      = TARIFAS[idx];
-    const moneda = monEl.options[monEl.selectedIndex].text;
-    const precio = precEl.textContent;
-    const errEl  = document.getElementById("error");
+            document.querySelectorAll('.chat-input').forEach(input => {
+                input.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' && e.target.value.trim()) {
+                        const peerId = e.target.dataset.peerId;
+                        sendChatMessage(peerId, e.target.value.trim());
+                        e.target.value = '';
+                    }
+                });
+            });
 
-    if (!id) { errEl.textContent = "⚠️ Debes poner tu ID"; return; }
-    if (!correo || !correo.includes("@")) { errEl.textContent = "⚠️ Correo inválido"; return; }
-    errEl.textContent = "";
+            // Renderizar mensajes de chat existentes
+            document.querySelectorAll('.chat-messages').forEach(el => {
+                const peerId = el.id.replace('chat-msgs-', '');
+                renderChatMessages(peerId);
+            });
+        }
 
-    const msg =
-`💎 *NUEVA RECARGA DE DIAMANTES* 💎
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
 
-🆔 ID: ${id}
-📧 Correo: ${correo}
-💎 Diamantes a recibir: ${t.diamantes}
-💵 Moneda de pago: ${moneda}
-💰 Total a pagar: ${precio}
+        // ========== LÓGICA DE CHAT ==========
+        function sendChatMessage(targetPeerId, text) {
+            if (!room) return;
+            const msg = {
+                text,
+                from: currentUser.chatId,
+                fromName: currentUser.name,
+                timestamp: Date.now()
+            };
+            // Enviar al peer específico
+            if (chatAction) {
+                chatAction.send(msg, { target: targetPeerId });
+            }
+            // Guardar localmente
+            if (!chatMessages[targetPeerId]) chatMessages[targetPeerId] = [];
+            chatMessages[targetPeerId].push({ ...msg, self: true });
+            renderChatMessages(targetPeerId);
+        }
 
-✅ Confirmo que los datos son correctos.`;
+        function receiveChatMessage(msg, peerId) {
+            const key = peerId; // Usamos el peerId del remitente como clave de conversación
+            if (!chatMessages[key]) chatMessages[key] = [];
+            chatMessages[key].push({
+                text: msg.text,
+                from: msg.from,
+                fromName: msg.fromName,
+                timestamp: msg.timestamp,
+                self: false
+            });
+            renderChatMessages(key);
 
-    const encoded = encodeURIComponent(msg);
+            // Si el chat box no está abierto, mostrar notificación visual
+            const box = document.getElementById(`chat-${key}`);
+            if (box && !box.classList.contains('active')) {
+                // Parpadeo rápido
+                const btn = document.querySelector(`.btn-chat[data-peer-id="${key}"]`);
+                if (btn) {
+                    btn.style.borderColor = '#a78bfa';
+                    setTimeout(() => btn.style.borderColor = '', 1000);
+                }
+            }
+        }
 
-    // Icono y nombre para el modal
-    const nombres = {
-      whatsapp: { nombre: "WhatsApp",         icono: "💬" },
-      business: { nombre: "WhatsApp Business", icono: "💼" },
-      telegram: { nombre: "Telegram",         icono: "✈️" },
-      sms:      { nombre: "SMS",              icono: "📱" }
-    };
-    const info = nombres[appSeleccionada];
-    document.getElementById("appNombre").textContent = info.nombre;
-    document.getElementById("modalIcon").textContent = info.icono;
-    document.getElementById("modalBg").classList.add("show");
+        function renderChatMessages(peerId) {
+            const container = document.getElementById(`chat-msgs-${peerId}`);
+            if (!container) return;
+            const msgs = chatMessages[peerId] || [];
+            container.innerHTML = msgs.map(m => `
+                <div class="chat-msg ${m.self ? 'self' : ''}">
+                    <strong>${escapeHtml(m.self ? 'Tú' : (m.fromName || 'Anónimo'))}:</strong> ${escapeHtml(m.text)}
+                </div>
+            `).join('');
+            container.scrollTop = container.scrollHeight;
+        }
 
-    // Abrir la app según la elección
-    if (appSeleccionada === "whatsapp") {
-      const url = `whatsapp://send?phone=${MI_WHATSAPP}&text=${encoded}`;
-      setTimeout(() => { window.location.href = `https://wa.me/${MI_WHATSAPP}?text=${encoded}`; }, 1200);
-      window.location.href = url;
+        // ========== INICIALIZACIÓN DE TRYSTERO ==========
+        let postAction = null;
+        let chatAction = null;
 
-    } else if (appSeleccionada === "business") {
-      const url = `whatsapp-business://send?phone=${MI_WHATSAPP}&text=${encoded}`;
-      setTimeout(() => { window.location.href = `https://wa.me/${MI_WHATSAPP}?text=${encoded}`; }, 1200);
-      window.location.href = url;
+        function initTrystero() {
+            room = joinRoom({ appId: APP_ID }, ROOM_NAME);
 
-    } else if (appSeleccionada === "telegram") {
-      // Telegram: abre el chat del usuario con el mensaje escrito
-      const url = `https://t.me/${MI_TELEGRAM}?text=${encoded}`;
-      window.open(url, "_blank");
+            // --- Acción para publicaciones ---
+            postAction = room.makeAction('post');
+            postAction.onMessage = (data, { peerId }) => {
+                // data: { id, author, authorId, content, timestamp }
+                if (data && data.id && data.content) {
+                    addPostToLocal(data);
+                }
+            };
 
-    } else if (appSeleccionada === "sms") {
-      // SMS: sms:numero?body=mensaje (funciona en móvil)
-      const url = `sms:${MI_SMS}?body=${encoded}`;
-      window.location.href = url;
-    }
-  }
+            // --- Acción para chat ---
+            chatAction = room.makeAction('chat');
+            chatAction.onMessage = (data, { peerId }) => {
+                if (data && data.text) {
+                    receiveChatMessage(data, peerId);
+                }
+            };
 
-  // ====== MODAL ======
-  function cerrarModal() {
-    document.getElementById("modalBg").classList.remove("show");
-  }
+            // --- Gestión de peers ---
+            room.onPeerJoin = (peerId) => {
+                updatePeerList();
+                // Enviar nuestras publicaciones existentes al nuevo peer
+                // para que vea lo que hay en el "feed" actual
+                const recentPosts = localPosts.slice(-MAX_POSTS);
+                if (recentPosts.length > 0) {
+                    recentPosts.forEach(p => {
+                        try { postAction.send(p, { target: peerId }); } catch (e) {}
+                    });
+                }
+            };
 
-  // ====== CANCELAR ======
-  function cancelar() {
-    if (confirm("¿Seguro que deseas cancelar la recarga?")) {
-      document.getElementById("idCuenta").value = "";
-      document.getElementById("correo").value = "";
-      document.getElementById("error").textContent = "";
-    }
-  }
-</script>
+            room.onPeerLeave = (peerId) => {
+                updatePeerList();
+                // Limpiar mensajes de chat de ese peer? No, los dejamos por si vuelve.
+            };
+
+            updatePeerList();
+        }
+
+        function updatePeerList() {
+            if (!room) return;
+            const peers = Object.keys(room.getPeers());
+            onlineCount.textContent = `${peers.length + 1} online`;
+            peerList.innerHTML = peers.map(id => 
+                `<span class="peer-tag">👤 ${id.slice(0, 8)}</span>`
+            ).join('');
+        }
+
+        // ========== REGISTRO / SESIÓN ==========
+        function registerUser(name, email) {
+            const chatId = generateChatId();
+            currentUser = {
+                name: name || 'Anónimo',
+                email: email || 'no-email',
+                chatId: chatId
+            };
+            saveSession();
+            enterMainSection();
+        }
+
+        function enterMainSection() {
+            authSection.style.display = 'none';
+            mainSection.style.display = 'flex';
+            displayName.textContent = currentUser.name;
+            displayId.textContent = `ID de chat: ${currentUser.chatId}`;
+
+            // Cargar publicaciones guardadas
+            localPosts = loadPostsFromStorage();
+
+            // Inicializar red P2P
+            initTrystero();
+            renderFeed();
+        }
+
+        // ========== EVENT LISTENERS ==========
+        btnRegister.addEventListener('click', () => {
+            const name = inputName.value.trim();
+            if (!name) {
+                inputName.focus();
+                inputName.style.borderColor = '#ef4444';
+                setTimeout(() => inputName.style.borderColor = '', 1000);
+                return;
+            }
+            registerUser(name, inputEmail.value.trim());
+        });
+
+        inputName.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') btnRegister.click();
+        });
+        inputEmail.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') btnRegister.click();
+        });
+
+        btnPublish.addEventListener('click', () => {
+            const content = postContent.value.trim();
+            if (!content) return;
+
+            const post = {
+                id: crypto.randomUUID(),
+                author: currentUser.name,
+                authorId: selfId, // peerId de Trystero
+                content: content,
+                timestamp: Date.now()
+            };
+
+            // Añadir localmente
+            addPostToLocal(post);
+
+            // Enviar a todos los peers
+            if (postAction) {
+                postAction.send(post);
+            }
+
+            postContent.value = '';
+        });
+
+        // ========== ARRANQUE ==========
+        // Verificar si hay sesión guardada
+        const savedSession = loadSession();
+        if (savedSession && savedSession.name && savedSession.chatId) {
+            currentUser = savedSession;
+            enterMainSection();
+        } else {
+            // Mostrar registro
+            authSection.style.display = 'block';
+            mainSection.style.display = 'none';
+        }
+    </script>
 </body>
 </html>
