@@ -33,3 +33,6 @@ export const API = {
   },
   BASE_URL
 };
+urlAudio(serieId, audio) {
+  return BASE_URL + `series/${serieId}/${audio}`;
+},
