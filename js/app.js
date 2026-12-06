@@ -8,6 +8,7 @@ let series = [];
 let serieActual = null;
 let capituloActual = null;
 let estadoTTS = "detenido";
+let audioActual = null;
 
 // ===== Referencias DOM =====
 const $ = sel => document.querySelector(sel);
