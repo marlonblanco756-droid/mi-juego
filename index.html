@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Historias Vivas</title>
+  <link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+  <header>
+    <h1>📖 Historias Vivas</h1>
+    <nav>
+      <button onclick="mostrarVista('feed')">Series</button>
+      <button onclick="mostrarVista('podio')">🏆 Podio</button>
+      <button onclick="mostrarVista('contacto')">📞 Contacto</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- FEED -->
+    <section id="vista-feed">
+      <div id="lista-series" class="grid-series"></div>
+    </section>
+
+    <!-- SERIE (capítulos) -->
+    <section id="vista-serie" class="oculto">
+      <button onclick="mostrarVista('feed')">← Volver</button>
+      <h2 id="serie-titulo"></h2>
+      <p id="serie-desc"></p>
+      <div id="lista-capitulos"></div>
+    </section>
+
+    <!-- LECTOR -->
+    <section id="vista-lector" class="oculto">
+      <button onclick="volverASerie()">← Volver</button>
+      <h2 id="lector-titulo"></h2>
+      <div id="lector-texto"></div>
+      <div class="controles-tts">
+        <button onclick="leerTexto()">▶️ Leer</button>
+        <button onclick="pausarLectura()">⏸️ Pausa</button>
+        <button onclick="detenerLectura()">⏹️ Detener</button>
+        <label>Velocidad: <input type="range" id="velocidad" min="0.5" max="2" step="0.1" value="1"></label>
+      </div>
+    </section>
+
+    <!-- PODIO -->
+    <section id="vista-podio" class="oculto">
+      <h2>🏆 Podio de lectores</h2>
+      <div id="podio-top3"></div>
+      <div id="podio-resto"></div>
+    </section>
+
+    <!-- CONTACTO -->
+    <section id="vista-contacto" class="oculto">
+      <h2>📞 Contacto del desarrollador</h2>
+      <p>¿Quieres publicar tu serie? Envíamela por privado:</p>
+      <ul>
+        <li><a href="https://wa.me/5354530303" target="_blank">WhatsApp: +53 54530303</a></li>
+        <li><a href="https://t.me/+5354530303" target="_blank">Telegram: +53 54530303</a></li>
+      </ul>
+    </section>
+  </main>
+
+  <script src="js/tts.js"></script>
+  <script src="js/podio.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
