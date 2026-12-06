@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0a0b12">
+  <meta name="description" content="Historias Vivas — Biblioteca de series con lectura en voz alta">
+  <title>Historias Vivas</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@600;700;900&display=swap" rel="stylesheet">
+
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="assets/icono.svg">
+  <link rel="apple-touch-icon" href="assets/icono.svg">
+
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/componentes.css">
+  <link rel="stylesheet" href="css/animaciones.css">
+</head>
+<body>
+
+  <!-- Fondo decorativo -->
+  <div class="fondo-aurora" aria-hidden="true">
+    <div class="aurora aurora-1"></div>
+    <div class="aurora aurora-2"></div>
+    <div class="aurora aurora-3"></div>
+  </div>
+
+  <!-- Header -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="logo" href="#/" aria-label="Inicio">
+        <img src="assets/logo.svg" alt="" width="28" height="28">
+        <span>Historias <em>Vivas</em></span>
+      </a>
+      <nav class="nav-principal" role="navigation">
+        <a href="#/" data-nav="feed" class="nav-link">Series</a>
+        <a href="#/podio" data-nav="podio" class="nav-link">Podio</a>
+        <a href="#/contacto" data-nav="contacto" class="nav-link">Contacto</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Contenido principal -->
+  <main id="app" class="app">
+
+    <!-- HERO (solo en feed) -->
+    <section id="vista-feed" class="vista">
+      <div class="hero">
+        <span class="hero-eyebrow">Biblioteca de series originales</span>
+        <h1 class="hero-title">Historias que <span class="degradado">cobran vida</span></h1>
+        <p class="hero-sub">Lee o escucha en voz alta. Nuevos capítulos cada semana.</p>
+      </div>
+
+      <div class="seccion-titulo">
+        <h2>Todas las series</h2>
+        <span id="contador-series" class="badge"></span>
+      </div>
+
+      <div id="lista-series" class="grid-series">
+        <div class="skeleton-card"></div>
+        <div class="skeleton-card"></div>
+        <div class="skeleton-card"></div>
+      </div>
+    </section>
+
+    <!-- SERIE -->
+    <section id="vista-serie" class="vista oculto"></section>
+
+    <!-- LECTOR -->
+    <section id="vista-lector" class="vista oculto"></section>
+
+    <!-- PODIO -->
+    <section id="vista-podio" class="vista oculto">
+      <div class="seccion-titulo">
+        <h2>🏆 Podio de lectores</h2>
+        <span class="badge">Temporada 1</span>
+      </div>
+      <div id="podio-top3" class="podio-top3"></div>
+      <div id="podio-resto" class="podio-resto"></div>
+    </section>
+
+    <!-- CONTACTO -->
+    <section id="vista-contacto" class="vista oculto">
+      <div class="tarjeta-contacto">
+        <h2>Publica tu serie</h2>
+        <p>¿Escribes historias? Envíame tu serie por privado y la subo a la biblioteca.</p>
+        <div class="botones-contacto">
+          <a class="btn btn-wa" href="https://wa.me/5354530303" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M17.5 14.4c-.3-.1-1.7-.8-1.9-.9-.3-.1-.5-.1-.7.1-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.1-1.2-.4-2.3-1.4-.9-.8-1.4-1.7-1.6-2-.2-.3 0-.4.1-.6.1-.1.3-.3.4-.5.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5-.1-.1-.7-1.6-.9-2.2-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.7.4-.3.3-1 1-1 2.4s1 2.8 1.2 3c.1.2 2 3.1 4.8 4.3 1.7.7 2.3.8 3.1.6.5-.1 1.7-.7 1.9-1.3.2-.7.2-1.2.2-1.3-.1-.1-.3-.2-.6-.3zM12 2C6.5 2 2 6.5 2 12c0 1.8.5 3.4 1.3 4.9L2 22l5.2-1.3C8.7 21.5 10.3 22 12 22c5.5 0 10-4.5 10-10S17.5 2 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3.1.8.8-3-.2-.3C3.9 15 3.5 13.5 3.5 12c0-4.7 3.8-8.5 8.5-8.5s8.5 3.8 8.5 8.5-3.8 8.2-8.5 8.2z"/></svg>
+            WhatsApp
+          </a>
+          <a class="btn btn-tg" href="https://t.me/+5354530303" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M9.8 15.8l-.4 4.2c.5 0 .8-.2 1.1-.5l2.6-2.5 5.4 4c1 .5 1.7.3 2-.9l3.6-17c.3-1.4-.5-2-1.5-1.6L1 9.4c-1.4.5-1.4 1.3-.2 1.7l4.6 1.4 10.7-6.7c.5-.3 1-.1.6.2l-8.7 7.9-.3 3.2z"/></svg>
+            Telegram
+          </a>
+        </div>
+        <div class="info-extra">
+          <p><strong>+53 54530303</strong></p>
+          <p class="texto-mudo">Respuesta en 24–48 h · Solo contenido original</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Barra de reproducción flotante (TTS) -->
+  <div id="reproductor" class="reproductor oculto">
+    <div class="reproductor-info">
+      <span id="rep-titulo">—</span>
+      <small id="rep-estado">Listo</small>
+    </div>
+    <div class="reproductor-controles">
+      <button id="btn-play" class="btn-control" aria-label="Reproducir">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+      </button>
+      <button id="btn-pause" class="btn-control" aria-label="Pausar">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
+      </button>
+      <button id="btn-stop" class="btn-control" aria-label="Detener">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M6 6h12v12H6z"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
