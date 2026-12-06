@@ -1,6 +1,5 @@
 {
   "series": [
-    { "id": "la-sombra-del-norte", "orden": 1 },
-    { "id": "donde-termina-el-mar", "orden": 2 }
+    { "id": "donde-termina-el-mar", "orden": 1 }
   ]
 }
