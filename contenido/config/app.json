@@ -1,0 +1,20 @@
+{
+  "appNombre": "Historias Vivas",
+  "version": "1.0.0",
+  "desarrollador": "Mario J",
+  "repo": "marlonblanco756-droid/mi-juego",
+  "rama": "main",
+  "baseContenido": "contenido",
+  "contacto": {
+    "telefono": "+5354530303",
+    "whatsapp": "https://wa.me/5354530303",
+    "telegram": "https://t.me/+5354530303",
+    "mensajeAutores": "¿Quieres publicar tu serie? Envíamela por privado a WhatsApp o Telegram al +53 54530303."
+  },
+  "podio": {
+    "lectoresIniciales": 20,
+    "minutosIniciales": 100,
+    "minutosMinDiarios": 30,
+    "minutosMaxDiarios": 90
+  }
+}
