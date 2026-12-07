@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Chrome Simulator - Consola Avanzada</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #202124;
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Barra de pestañas */
+  .tab-bar {
+    background: #202124;
+    display: flex;
+    align-items: flex-end;
+    padding: 8px 8px 0 8px;
+    gap: 2px;
+    height: 44px;
+  }
+  .tab {
+    background: #35363a;
+    color: #ddd;
+    padding: 8px 16px;
+    border-radius: 8px 8px 0 0;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 180px;
+    cursor: pointer;
+  }
+  .tab.active { background: #292a2d; color: #fff; }
+  .tab .favicon { width: 14px; height: 14px; background: #4caf50; border-radius: 50%; }
+  .tab .close { margin-left: auto; opacity: 0.6; }
+
+  /* Barra de navegación */
+  .navbar {
+    background: #292a2d;
+    padding: 8px 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .nav-btn {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: transparent;
+    border: none;
+    color: #ccc;
+    cursor: pointer;
+    font-size: 16px;
+  }
+  .nav-btn:hover { background: #3c3d40; }
+  .url-bar {
+    flex: 1;
+    background: #202124;
+    border: 1px solid #5f6368;
+    border-radius: 20px;
+    padding: 6px 16px;
+    color: #e8eaed;
+    font-size: 13px;
+    outline: none;
+  }
+  .url-bar:focus { border-color: #8ab4f8; }
+
+  /* Área del contenido */
+  .content-area {
+    flex: 1;
+    background: #fff;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    position: relative;
+    min-height: 0;
+  }
+  iframe { width: 100%; height: 100%; border: none; flex: 1; }
+
+  /* Consola DevTools */
+  .devtools {
+    background: #202124;
+    color: #e8eaed;
+    height: 300px;
+    border-top: 1px solid #3c4043;
+    display: flex;
+    flex-direction: column;
+    font-family: 'Consolas', 'Monaco', monospace;
+    font-size: 12px;
+    transition: height 0.15s ease;
+  }
+  .devtools.collapsed { height: 34px; }
+
+  .devtools-header {
+    background: #292a2d;
+    padding: 4px 12px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    border-bottom: 1px solid #3c4043;
+    flex-shrink: 0;
+  }
+  .devtools-tab {
+    padding: 4px 8px;
+    cursor: pointer;
+    color: #9aa0a6;
+    border-bottom: 2px solid transparent;
+    user-select: none;
+  }
+  .devtools-tab.active { color: #8ab4f8; border-bottom-color: #8ab4f8; }
+
+  /* Badge de errores */
+  .error-badge {
+    background: #d93025;
+    color: #fff;
+    font-size: 10px;
+    font-weight: bold;
+    padding: 1px 6px;
+    border-radius: 10px;
+    min-width: 18px;
+    text-align: center;
+    display: none;
+  }
+  .error-badge.visible { display: inline-block; }
+
+  .header-spacer { flex: 1; }
+
+  .clear-btn {
+    background: transparent;
+    border: none;
+    color: #9aa0a6;
+    cursor: pointer;
+    padding: 4px 8px;
+    font-size: 13px;
+  }
+  .clear-btn:hover { color: #fff; }
+
+  .devtools-toggle {
+    background: transparent;
+    border: 1px solid #5f6368;
+    color: #ccc;
+    padding: 2px 8px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 11px;
+  }
+  .devtools-toggle:hover { background: #3c4043; }
+
+  /* Salida de consola */
+  .console-output {
+    flex: 1;
+    overflow-y: auto;
+    padding: 4px 0;
+  }
+  .console-output.collapsed { display: none; }
+
+  .log-line {
+    padding: 3px 12px;
+    border-bottom: 1px solid #292a2d;
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+  }
+  .log-line.error { color: #f28b82; background: rgba(242,139,130,0.05); }
+  .log-line.warn  { color: #fdd663; background: rgba(253,214,99,0.05); }
+  .log-line.info  { color: #8ab4f8; }
+  .log-line.log   { color: #e8eaed; }
+  .log-line.debug { color: #bdc1c6; }
+  .log-line.input { color: #8ab4f8; background: rgba(138,180,248,0.05); }
+  .log-line.result { color: #e8eaed; }
+
+  .log-icon { flex-shrink: 0; width: 14px; text-align: center; }
+  .log-msg { flex: 1; word-break: break-word; white-space: pre-wrap; }
+  .log-time { color: #5f6368; font-size: 11px; flex-shrink: 0; }
+
+  /* Barra de entrada REPL */
+  .console-input-bar {
+    display: flex;
+    align-items: center;
+    border-top: 1px solid #3c4043;
+    background: #202124;
+    padding: 4px 8px;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .console-input-bar.collapsed { display: none; }
+  .prompt-symbol {
+    color: #8ab4f8;
+    font-weight: bold;
+    font-family: monospace;
+  }
+  .console-input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: #e8eaed;
+    font-family: 'Consolas', 'Monaco', monospace;
+    font-size: 12px;
+    padding: 6px 0;
+  }
+  .console-input::placeholder { color: #5f6368; }
+
+  /* Botones demo */
+  .demo-buttons {
+    position: absolute;
+    bottom: 16px;
+    right: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    z-index: 10;
+  }
+  .demo-buttons button {
+    background: #1a73e8;
+    color: #fff;
+    border: none;
+    padding: 8px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 12px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+  }
+  .demo-buttons button:hover { background: #1765cc; }
+  .demo-buttons button.warn { background: #f9ab00; }
+  .demo-buttons button.error { background: #d93025; }
+</style>
+</head>
+<body>
+
+  <div class="tab-bar">
+    <div class="tab active">
+      <span class="favicon"></span>
+      <span>Nueva pestaña</span>
+      <span class="close">✕</span>
+    </div>
+    <div class="tab">
+      <span class="favicon" style="background:#4285f4"></span>
+      <span>Documentación</span>
+      <span class="close">✕</span>
+    </div>
+  </div>
+
+  <div class="navbar">
+    <button class="nav-btn">←</button>
+    <button class="nav-btn">→</button>
+    <button class="nav-btn">⟳</button>
+    <input class="url-bar" value="https://mi-sitio-demo.local/" />
+  </div>
+
+  <div class="content-area">
+    <iframe id="appFrame" srcdoc="
+      <!DOCTYPE html>
+      <html>
+      <head>
+        <style>
+          body {
+            font-family: system-ui, sans-serif;
+            padding: 40px;
+            background: #f8f9fa;
+            color: #202124;
+          }
+          h1 { color: #1a73e8; }
+          p { line-height: 1.6; }
+          .card {
+            background: #fff;
+            border-radius: 10px;
+            padding: 24px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+            max-width: 600px;
+          }
+          code {
+            background: #f1f3f4;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.9em;
+          }
+        </style>
+      </head>
+      <body>
+        <div class='card'>
+          <h1>Bienvenido 👋</h1>
+          <p>Esta es una página de ejemplo cargada dentro del simulador de Chrome.</p>
+          <p>Usa los botones de la derecha para generar logs, warnings y errores, o escribe comandos en la consola de abajo (prueba <code>1 + 1</code>, <code>new Date()</code>, etc.).</p>
+        </div>
+      </body>
+      </html>
+    "></iframe>
+
+    <div class="demo-buttons">
+      <button onclick="generarLog()">Log normal</button>
+      <button class="warn" onclick="generarWarn()">Warning</button>
+      <button class="error" onclick="generarError()">Error JS</button>
+      <button class="error" onclick="generarErrorRed()">Error de red</button>
+      <button onclick="generarErrorAsync()">Error async</button>
+    </div>
+  </div>
+
+  <!-- DevTools -->
+  <div class="devtools" id="devtools">
+    <div class="devtools-header">
+      <div class="devtools-tab active">Console</div>
+      <div class="devtools-tab">Network</div>
+      <div class="devtools-tab">Sources</div>
+      <span class="error-badge" id="errorBadge">0</span>
+      <div class="header-spacer"></div>
+      <button class="clear-btn" onclick="limpiarConsola()" title="Limpiar consola">🗑️ Limpiar</button>
+      <button class="devtools-toggle" onclick="toggleDevtools()">▼</button>
+    </div>
+    <div class="console-output" id="consoleOutput"></div>
+    <div class="console-input-bar" id="inputBar">
+      <span class="prompt-symbol">›</span>
+      <input
+        type="text"
+        class="console-input"
+        id="consoleInput"
+        placeholder="Escribe un comando de JavaScript y presiona Enter..."
+        autocomplete="off"
+        spellcheck="false"
+      />
+    </div>
+  </div>
+
+<script>
+  // ============================================================
+  // CONFIGURACIÓN Y ESTADO
+  // ============================================================
+  const STORAGE_KEY = 'chrome-sim-console-logs';
+  const MAX_LOGS = 500;               // límite para no saturar localStorage
+  const MAX_RENDERED = 500;
+
+  const consoleOutput = document.getElementById('consoleOutput');
+  const consoleInput  = document.getElementById('consoleInput');
+  const errorBadge    = document.getElementById('errorBadge');
+  const devtools      = document.getElementById('devtools');
+  const inputBar      = document.getElementById('inputBar');
+
+  let errorCount = 0;
+  let history = [];                   // historial de comandos (flechas ↑ ↓)
+  let historyIndex = -1;
+
+  // ============================================================
+  // UTILIDADES
+  // ============================================================
+  function timestamp() {
+    const d = new Date();
+    return d.toLocaleTimeString('es-ES', { hour12: false }) + '.' +
+           String(d.getMilliseconds()).padStart(3, '0');
+  }
+
+  function formatearArg(a) {
+    if (a instanceof Error) return a.stack || (a.name + ': ' + a.message);
+    if (typeof a === 'string') return a;
+    if (typeof a === 'function') return a.toString();
+    if (typeof a === 'object' && a !== null) {
+      try {
+        // Evitar circular refs
+        const seen = new WeakSet();
+        return JSON.stringify(a, (k, v) => {
+          if (typeof v === 'object' && v !== null) {
+            if (seen.has(v)) return '[Circular]';
+            seen.add(v);
+          }
+          return v;
+        }, 2);
+      } catch { return String(a); }
+    }
+    return String(a);
+  }
+
+  // ============================================================
+  // PERSISTENCIA
+  // ============================================================
+  function guardarEnStorage(logs) {
+    try {
+      const recortados = logs.slice(-MAX_LOGS);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(recortados));
+    } catch (e) {
+      // Si localStorage está lleno o bloqueado, ignorar silenciosamente
+    }
+  }
+
+  function cargarDeStorage() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return [];
+      return JSON.parse(raw) || [];
+    } catch { return []; }
+  }
+
+  // Reconstruye una línea del DOM a partir de un objeto log guardado
+  function crearLineaDOM(log) {
+    const line = document.createElement('div');
+    line.className = 'log-line ' + log.type;
+
+    const icons = {
+      log: '›', info: 'ℹ', warn: '⚠', error: '✖',
+      debug: '⚙', input: '»', result: '←'
+    };
+
+    const icon = document.createElement('span');
+    icon.className = 'log-icon';
+    icon.textContent = icons[log.type] || '›';
+
+    const msg = document.createElement('span');
+    msg.className = 'log-msg';
+    msg.textContent = log.msg;
+
+    const time = document.createElement('span');
+    time.className = 'log-time';
+    time.textContent = log.time;
+
+    line.appendChild(icon);
+    line.appendChild(msg);
+    line.appendChild(time);
+    return line;
+  }
+
+  // ============================================================
+  // AÑADIR LOG
+  // ============================================================
+  function addLog(type, ...args) {
+    const log = {
+      type,
+      msg: args.map(formatearArg).join(' '),
+      time: timestamp()
+    };
+
+    // Contador de errores
+    if (type === 'error') {
+      errorCount++;
+      actualizarBadge();
+    }
+
+    // Añadir al DOM (renderizado, sin persistir todavía)
+    const line = crearLineaDOM(log);
+    consoleOutput.appendChild(line);
+
+    // Purgar si excede MAX_RENDERED
+    while (consoleOutput.children.length > MAX_RENDERED) {
+      consoleOutput.removeChild(consoleOutput.firstChild);
+    }
+    consoleOutput.scrollTop = consoleOutput.scrollHeight;
+
+    // Persistir en localStorage (solo logs renderizables)
+    if (['log','info','warn','error','debug','input','result'].includes(type)) {
+      const guardados = cargarDeStorage();
+      guardados.push(log);
+      guardarEnStorage(guardados);
+    }
+  }
+
+  function actualizarBadge() {
+    if (errorCount > 0) {
+      errorBadge.textContent = errorCount > 99 ? '99+' : errorCount;
+      errorBadge.classList.add('visible');
+    } else {
+      errorBadge.classList.remove('visible');
+    }
+  }
+
+  function limpiarConsola() {
+    consoleOutput.innerHTML = '';
+    errorCount = 0;
+    actualizarBadge();
+    try { localStorage.removeItem(STORAGE_KEY); } catch {}
+    addLog('info', 'Consola limpiada.');
+  }
+
+  // ============================================================
+  // RESTAURAR LOGS AL CARGAR
+  // ============================================================
+  function restaurarLogs() {
+    const guardados = cargarDeStorage();
+    if (guardados.length === 0) return;
+
+    // Recuperar contador de errores
+    errorCount = guardados.filter(l => l.type === 'error').length;
+    actualizarBadge();
+
+    const frag = document.createDocumentFragment();
+    guardados.forEach(log => frag.appendChild(crearLineaDOM(log)));
+    consoleOutput.appendChild(frag);
+    consoleOutput.scrollTop = consoleOutput.scrollHeight;
+  }
+
+  // ============================================================
+  // CAPTURA GLOBAL DE ERRORES
+  // ============================================================
+  window.addEventListener('error', (e) => {
+    addLog('error', `Uncaught ${e.message} (${e.filename}:${e.lineno}:${e.colno})`);
+  });
+
+  window.addEventListener('unhandledrejection', (e) => {
+    addLog('error', `Unhandled Promise Rejection: ${e.reason?.message || e.reason}`);
+  });
+
+  // Interceptar console nativo
+  const originalConsole = {
+    log: console.log, info: console.info, warn: console.warn,
+    error: console.error, debug: console.debug
+  };
+  ['log', 'info', 'warn', 'error', 'debug'].forEach(method => {
+    console[method] = (...args) => {
+      addLog(method, ...args);
+      originalConsole[method](...args);
+    };
+  });
+
+  // ============================================================
+  // REPL (consola interactiva)
+  // ============================================================
+  function ejecutarComando(texto) {
+    if (!texto.trim()) return;
+
+    addLog('input', texto);
+    history.push(texto);
+    historyIndex = history.length;
+
+    try {
+      // eval en el contexto global → los comandos ven window, document, etc.
+      const resultado = (0, eval)(texto);
+      if (resultado !== undefined) {
+        addLog('result', resultado);
+      }
+    } catch (err) {
+      addLog('error', err.message || String(err));
+    }
+  }
+
+  consoleInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      const texto = consoleInput.value;
+      consoleInput.value = '';
+      ejecutarComando(texto);
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (historyIndex > 0) {
+        historyIndex--;
+        consoleInput.value = history[historyIndex] || '';
+        setTimeout(() => consoleInput.setSelectionRange(consoleInput.value.length, consoleInput.value.length), 0);
+      }
+    } else if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      if (historyIndex < history.length - 1) {
+        historyIndex++;
+        consoleInput.value = history[historyIndex] || '';
+      } else {
+        historyIndex = history.length;
+        consoleInput.value = '';
+      }
+    } else if (e.key === 'l' && (e.ctrlKey || e.metaKey)) {
+      // Ctrl/Cmd + L → limpiar (atajo clásico de DevTools)
+      e.preventDefault();
+      limpiarConsola();
+    }
+  });
+
+  // ============================================================
+  // TOGGLE DEVTOLS
+  // ============================================================
+  function toggleDevtools() {
+    const output = document.getElementById('consoleOutput');
+    const btn = document.querySelector('.devtools-toggle');
+    devtools.classList.toggle('collapsed');
+    output.classList.toggle('collapsed');
+    inputBar.classList.toggle('collapsed');
+    btn.textContent = devtools.classList.contains('collapsed') ? '▲' : '▼';
+    if (!devtools.classList.contains('collapsed')) {
+      consoleInput.focus();
+    }
+  }
+
+  // ============================================================
+  // BOTONES DEMO
+  // ============================================================
+  function generarLog() {
+    console.log('Esto es un mensaje de log normal:', { usuario: 'demo', id: 42 });
+  }
+  function generarWarn() {
+    console.warn('¡Advertencia! La API está obsoleta. Usa la versión 2.0');
+  }
+  function generarError() {
+    setTimeout(() => {
+      throw new Error('Error de ejemplo: algo salió mal');
+    }, 10);
+  }
+  function generarErrorRed() {
+    addLog('error', 'GET https://api.ejemplo.com/datos 404 (Not Found)');
+  }
+  function generarErrorAsync() {
+    Promise.reject(new Error('Falló la carga de datos del servidor'));
+  }
+
+  // ============================================================
+  // INICIALIZACIÓN
+  // ============================================================
+  restaurarLogs();
+  if (cargarDeStorage().length === 0) {
+    addLog('info', 'DevTools iniciado. Logs persistentes en localStorage.');
+    addLog('log', 'Escribe comandos abajo o usa los botones para probar.');
+  }
+  // Asegurar que al recargar siempre haya algo visible
+  addLog('debug', 'Sesión lista. Historial de comandos: ↑ / ↓ · Limpiar: Ctrl+L');
+</script>
+</body>
+</html>
