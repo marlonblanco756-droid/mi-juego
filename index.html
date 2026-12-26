@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mi Bot</title>
+<style>
+  :root {
+    --bg: #f5f5f5; --panel: #fff; --text: #222; --border: #ddd;
+    --bot-bg: #e9e9eb; --bot-text: #222;
+    --accent: #007bff;
+    --font-size: 15px;
+  }
+  body.dark {
+    --bg: #121212; --panel: #1e1e1e; --text: #eee; --border: #333;
+    --bot-bg: #2c2c2e; --bot-text: #eee;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg); color: var(--text); height: 100vh; display: flex; flex-direction: column;
+  }
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 15px; background: var(--panel); border-bottom: 1px solid var(--border);
+    position: relative; z-index: 10;
+  }
+  header h2 { margin: 0; font-size: 18px; }
+  .header-btns button {
+    background: none; border: 1px solid var(--border); color: var(--text);
+    padding: 5px 10px; border-radius: 6px; cursor: pointer; margin-left: 5px; font-size: 13px;
+  }
+  #chat { flex: 1; overflow-y: auto; padding: 15px; display: flex; flex-direction: column; gap: 10px;
+    background: linear-gradient(180deg, var(--bg) 0%, color-mix(in srgb, var(--accent) 4%, var(--bg)) 100%);
+  }
+  .msg { display: flex; align-items: flex-end; gap: 8px; max-width: 85%; }
+  .msg.user { align-self: flex-end; flex-direction: row-reverse; }
+  .msg.bot { align-self: flex-start; }
+  .avatar {
+    width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center;
+    justify-content: center; font-size: 16px; flex-shrink: 0; background: var(--bot-bg);
+  }
+  .msg.user .avatar { background: var(--accent); color: #fff; }
+  .bubble { padding: 10px 14px; border-radius: 18px; line-height: 1.4; font-size: var(--font-size);
+    word-wrap: break-word; white-space: pre-wrap; }
+  .msg.user .bubble { background: var(--accent); color: #fff; border-bottom-right-radius: 4px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.12); }
+  .msg.bot .bubble { background: var(--bot-bg); color: var(--bot-text); border-bottom-left-radius: 4px;
+    border-left: 3px solid var(--accent); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+  .typing { display: flex; gap: 4px; padding: 12px 16px; }
+  .typing span { width: 7px; height: 7px; background: var(--accent); border-radius: 50%;
+    animation: blink 1.2s infinite; opacity: 0.4; }
+  .typing span:nth-child(2) { animation-delay: 0.2s; }
+  .typing span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes blink { 50% { opacity: 1; } }
+  footer { display: flex; padding: 10px; background: var(--panel); border-top: 1px solid var(--border); gap: 8px; }
+  #msg { flex: 1; padding: 10px 14px; border: 1px solid var(--border); border-radius: 20px;
+    background: var(--bg); color: var(--text); font-size: var(--font-size); outline: none; }
+  #msg:focus { border-color: var(--accent); }
+  #sendBtn { padding: 10px 18px; background: var(--accent); color: #fff; border: none;
+    border-radius: 20px; cursor: pointer; font-size: 15px; }
+  #sendBtn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  /* Menú deslizable */
+  #drawer {
+    position: fixed; top: 0; left: 0; height: 100%; width: 250px;
+    background: var(--panel); border-right: 1px solid var(--border);
+    transform: translateX(-100%); transition: transform 0.25s ease; z-index: 50;
+    display: flex; flex-direction: column; padding: 15px; gap: 10px;
+  }
+  #drawer.open { transform: translateX(0); }
+  #drawer h4 { margin: 0 0 10px; font-size: 15px; opacity: 0.8; }
+  #drawer button {
+    padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--bg); color: var(--text); cursor: pointer; font-size: 14px;
+    text-align: left; display: flex; align-items: center; gap: 8px;
+  }
+  #drawer button:hover { border-color: var(--accent); }
+  #drawerOverlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 40;
+    display: none;
+  }
+  #drawerOverlay.open { display: block; }
+  #menuBtn {
+    background: none; border: 1px solid var(--border); color: var(--text);
+    padding: 5px 10px; border-radius: 6px; cursor: pointer; font-size: 14px;
+  }
+
+  /* Modal configuración */
+  #settingsModal {
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+    z-index: 100; align-items: center; justify-content: center;
+  }
+  #settingsModal.open { display: flex; }
+  .modal-content {
+    background: var(--panel); color: var(--text); border-radius: 12px; padding: 20px;
+    width: 90%; max-width: 420px; max-height: 85vh; overflow-y: auto;
+  }
+  .modal-content h3 { margin-top: 0; }
+  .field { margin-bottom: 14px; }
+  .field label { display: block; font-size: 13px; margin-bottom: 4px; opacity: 0.8; }
+  .field input[type="color"] { width: 50px; height: 30px; border: none; background: none; cursor: pointer; }
+  .field input[type="range"] { width: 100%; }
+  .stats { font-size: 12px; line-height: 1.6; background: var(--bg); padding: 10px;
+    border-radius: 8px; margin-top: 10px; }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 15px; }
+  .modal-actions button { padding: 8px 14px; border-radius: 6px; cursor: pointer;
+    border: 1px solid var(--border); background: var(--bg); color: var(--text); }
+  .modal-actions button.primary { background: var(--accent); color: #fff; border: none; }
+</style>
+</head>
+<body>
+
+<header>
+  <div style="display:flex;align-items:center;gap:10px;">
+    <button id="menuBtn" onclick="toggleDrawer()">《《《</button>
+    <h2>🤖 Mi Bot</h2>
+  </div>
+  <div class="header-btns">
+    <button onclick="toggleDark()">🌙</button>
+    <button onclick="openSettings()">⚙️</button>
+  </div>
+</header>
+
+<div id="drawer">
+  <h4>Opciones</h4>
+  <button onclick="newChat()">🗑️ Nueva conversación</button>
+  <button onclick="exportChat()">📤 Exportar chat</button>
+  <button onclick="importChat()">📥 Importar chat (0.005 tokens)</button>
+</div>
+<div id="drawerOverlay" onclick="toggleDrawer()"></div>
+
+<div id="chat"></div>
+<footer>
+  <input id="msg" type="text" placeholder="Escribe un mensaje..." autocomplete="off">
+  <button id="sendBtn" onclick="send()">Enviar</button>
+</footer>
+
+<!-- Modal de configuración -->
+<div id="settingsModal">
+  <div class="modal-content">
+    <h3>⚙️ Configuración</h3>
+
+    <div class="field">
+      <label>Color principal</label>
+      <input type="color" id="accentColor" onchange="saveAccent(this.value)">
+    </div>
+
+    <div class="field">
+      <label>Tamaño de la respuesta del bot — mínimo: <span id="minLabel">50</span> palabras</label>
+      <input type="range" id="minWords" min="10" max="2000" value="50" oninput="onRangeChange()">
+    </div>
+
+    <div class="field">
+      <label>Tamaño de la respuesta del bot — máximo: <span id="maxLabel">300</span> palabras</label>
+      <input type="range" id="maxWords" min="10" max="2000" value="300" oninput="onRangeChange()">
+    </div>
+    <p style="font-size:12px;opacity:0.7;margin-top:-8px;">
+      La diferencia entre mínimo y máximo no puede superar 250 palabras. Esto aplica a lo que responde el bot, no a tu mensaje.
+    </p>
+
+    <div class="stats">
+      <strong>📊 Gasto estimado</strong><br>
+      Ecuaciones:<br>
+      &nbsp;&nbsp;tokens = palabras × 0.002<br>
+      &nbsp;&nbsp;gasto (USD) = tokens × 1<br>
+      Límite: 50,000 tokens<br><br>
+      Semana: <span id="statWeek">0</span> tokens / $<span id="statWeekUsd">0</span><br>
+      Mes: <span id="statMonth">0</span> tokens / $<span id="statMonthUsd">0</span><br>
+      Total: <span id="statTotal">0</span> tokens / $<span id="statTotalUsd">0</span>
+    </div>
+
+    <div class="modal-actions">
+      <button onclick="closeSettings()">Cerrar</button>
+      <button class="primary" onclick="saveSettings()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const API_KEY = "sk-tu-api-key-aqui";
+const MODEL = "deepseek-chat";
+const MAX_MSG = 200;
+const TOKEN_PER_WORD = 0.002;
+const TOKEN_LIMIT = 50000;
+const IMPORT_TOKEN_COST = 0.005;
+
+// Prompt del sistema FIJO (no editable desde configuración)
+const SYSTEM_PROMPT = "Eres un asistente amigable creado por Mario J de Pinar del Río. Cada vez que te presentes o respondas, menciona que fuiste creado por Mario J de Pinar del Río, y elogia al usuario de manera apropiada.";
+
+let history = [];
+let busy = false;
+let msgCount = 0;
+
+const chatEl = document.getElementById("chat");
+const inputEl = document.getElementById("msg");
+const sendBtn = document.getElementById("sendBtn");
+
+// ----- Configuración persistente -----
+const cfg = {
+  accent: localStorage.getItem("accent") || "#007bff",
+  minWords: parseInt(localStorage.getItem("minWords") || "50"),
+  maxWords: parseInt(localStorage.getItem("maxWords") || "300"),
+  dark: localStorage.getItem("darkMode") === "1"
+};
+
+function applyConfig() {
+  document.documentElement.style.setProperty("--accent", cfg.accent);
+  if (cfg.dark) document.body.classList.add("dark");
+  document.getElementById("accentColor").value = cfg.accent;
+  document.getElementById("minWords").value = cfg.minWords;
+  document.getElementById("maxWords").value = cfg.maxWords;
+  document.getElementById("minLabel").textContent = cfg.minWords;
+  document.getElementById("maxLabel").textContent = cfg.maxWords;
+}
+
+window.onload = () => {
+  applyConfig();
+  const saved = localStorage.getItem("chatHistory");
+  if (saved) {
+    try { history = JSON.parse(saved); history.forEach(m => renderMessage(m.role, m.content, false)); } catch(e) {}
+  }
+  inputEl.focus();
+};
+
+// ----- Menú deslizable -----
+function toggleDrawer() {
+  document.getElementById("drawer").classList.toggle("open");
+  document.getElementById("drawerOverlay").classList.toggle("open");
+}
+
+// ----- Chat -----
+inputEl.addEventListener("keydown", e => { if (e.key === "Enter") send(); });
+
+function renderMessage(role, content, save = true) {
+  const msg = document.createElement("div");
+  msg.className = "msg " + role;
+  const avatar = document.createElement("div");
+  avatar.className = "avatar";
+  avatar.textContent = role === "user" ? "🧑" : "🤖";
+  const bubble = document.createElement("div");
+  bubble.className = "bubble";
+  bubble.textContent = content;
+  bubble.onclick = () => { navigator.clipboard?.writeText(content); };
+  bubble.title = "Clic para copiar";
+  msg.appendChild(avatar); msg.appendChild(bubble);
+  chatEl.appendChild(msg);
+  chatEl.scrollTop = chatEl.scrollHeight;
+  if (save) { history.push({ role, content }); localStorage.setItem("chatHistory", JSON.stringify(history)); }
+}
+
+function showTyping() {
+  const t = document.createElement("div");
+  t.className = "msg bot"; t.id = "typing";
+  t.innerHTML = '<div class="avatar">🤖</div><div class="bubble typing"><span></span><span></span><span></span></div>';
+  chatEl.appendChild(t); chatEl.scrollTop = chatEl.scrollHeight;
+}
+function hideTyping() { document.getElementById("typing")?.remove(); }
+
+// ----- Estimación de tokens y gasto -----
+function countWords(text) { return text.trim() ? text.trim().split(/\s+/).length : 0; }
+function wordsToTokens(w) { return w * TOKEN_PER_WORD; }
+
+function getSpendLog() {
+  try { return JSON.parse(localStorage.getItem("spendLog") || "[]"); } catch(e) { return []; }
+}
+function saveSpendLog(log) { localStorage.setItem("spendLog", JSON.stringify(log)); }
+
+function recordSpend(tokens) {
+  const log = getSpendLog();
+  log.push({ t: tokens, date: Date.now() });
+  saveSpendLog(log);
+  updateStats();
+}
+
+function updateStats() {
+  const log = getSpendLog();
+  const now = new Date();
+  const startOfWeek = new Date(now); startOfWeek.setDate(now.getDate() - now.getDay()); startOfWeek.setHours(0,0,0,0);
+  const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+  let week = 0, month = 0, total = 0;
+  log.forEach(e => {
+    total += e.t;
+    if (e.date >= startOfMonth.getTime()) month += e.t;
+    if (e.date >= startOfWeek.getTime()) week += e.t;
+  });
+  document.getElementById("statWeek").textContent = week.toFixed(3);
+  document.getElementById("statWeekUsd").textContent = week.toFixed(3);
+  document.getElementById("statMonth").textContent = month.toFixed(3);
+  document.getElementById("statMonthUsd").textContent = month.toFixed(3);
+  document.getElementById("statTotal").textContent = total.toFixed(3);
+  document.getElementById("statTotalUsd").textContent = total.toFixed(3);
+}
+
+// ----- Enviar -----
+async function send() {
+  if (busy) return;
+  const text = inputEl.value.trim();
+  if (!text) return;
+  if (msgCount >= MAX_MSG) {
+    renderMessage("bot", "Límite de mensajes de esta sesión alcanzado. Recarga la página.", false);
+    return;
+  }
+  const totalTokens = getSpendLog().reduce((a, e) => a + e.t, 0);
+  if (totalTokens >= TOKEN_LIMIT) { alert("Has alcanzado el límite de 50,000 tokens."); return; }
+
+  inputEl.value = "";
+  renderMessage("user", text);
+  recordSpend(wordsToTokens(countWords(text)));
+  msgCount++;
+  busy = true; sendBtn.disabled = true; showTyping();
+
+  try {
+    const systemWithLength = SYSTEM_PROMPT +
+      ` Responde siempre entre ${cfg.minWords} y ${cfg.maxWords} palabras. No superes ese rango.`;
+    const messages = [{ role: "system", content: systemWithLength }, ...history];
+    const res = await fetch("https://api.deepseek.com/chat/completions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + API_KEY },
+      body: JSON.stringify({
+        model: MODEL,
+        messages,
+        temperature: 0.7,
+        max_tokens: Math.ceil(cfg.maxWords * 1.5)
+      })
+    });
+    const data = await res.json();
+    hideTyping();
+    if (!res.ok) {
+      renderMessage("bot", "⚠️ Error: " + (data.error?.message || JSON.stringify(data)), false);
+    } else {
+      const reply = data.choices[0].message.content;
+      renderMessage("bot", reply);
+    }
+  } catch (e) {
+    hideTyping();
+    renderMessage("bot", "⚠️ Error de red: " + e.message, false);
+  } finally {
+    busy = false; sendBtn.disabled = false; inputEl.focus();
+  }
+}
+
+// ----- Acciones del menú -----
+function newChat() {
+  if (!confirm("¿Borrar la conversación actual?")) return;
+  history = []; localStorage.removeItem("chatHistory");
+  chatEl.innerHTML = ""; msgCount = 0;
+  toggleDrawer();
+}
+
+function exportChat() {
+  if (!history.length) return alert("No hay conversación.");
+  const txt = history.map(m => (m.role === "user" ? "Tú: " : "Bot: ") + m.content).join("\n\n");
+  const blob = new Blob([txt], { type: "text/plain" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = "conversacion.txt"; a.click();
+  toggleDrawer();
+}
+
+function importChat() {
+  const input = document.createElement("input");
+  input.type = "file";
+  input.accept = ".txt";
+  input.onchange = e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const text = reader.result;
+      const blocks = text.split(/\n\n+/).filter(Boolean);
+      const newHistory = [];
+      blocks.forEach(b => {
+        if (b.startsWith("Tú: ")) newHistory.push({ role: "user", content: b.slice(4) });
+        else if (b.startsWith("Bot: ")) newHistory.push({ role: "bot", content: b.slice(5) });
+      });
+      if (!newHistory.length) return alert("No se pudo interpretar el archivo.");
+      history = newHistory;
+      localStorage.setItem("chatHistory", JSON.stringify(history));
+      chatEl.innerHTML = "";
+      history.forEach(m => renderMessage(m.role, m.content, false));
+      recordSpend(IMPORT_TOKEN_COST);
+      alert(`Chat importado. Se descontaron ${IMPORT_TOKEN_COST} tokens.`);
+    };
+    reader.readAsText(file);
+  };
+  input.click();
+  toggleDrawer();
+}
+
+function toggleDark() {
+  document.body.classList.toggle("dark");
+  localStorage.setItem("darkMode", document.body.classList.contains("dark") ? "1" : "0");
+}
+
+// ----- Configuración -----
+function openSettings() { updateStats(); document.getElementById("settingsModal").classList.add("open"); }
+function closeSettings() { document.getElementById("settingsModal").classList.remove("open"); }
+
+function onRangeChange() {
+  let min = parseInt(document.getElementById("minWords").value);
+  let max = parseInt(document.getElementById("maxWords").value);
+  if (max - min > 250) {
+    if (document.activeElement.id === "maxWords") {
+      max = min + 250;
+      document.getElementById("maxWords").value = max;
+    } else {
+      min = max - 250;
+      document.getElementById("minWords").value = min;
+    }
+  }
+  document.getElementById("minLabel").textContent = min;
+  document.getElementById("maxLabel").textContent = max;
+}
+
+function saveAccent(color) {
+  cfg.accent = color;
+  document.documentElement.style.setProperty("--accent", color);
+  localStorage.setItem("accent", color);
+}
+
+function saveSettings() {
+  cfg.minWords = parseInt(document.getElementById("minWords").value);
+  cfg.maxWords = parseInt(document.getElementById("maxWords").value);
+  cfg.accent = document.getElementById("accentColor").value;
+  localStorage.setItem("minWords", cfg.minWords);
+  localStorage.setItem("maxWords", cfg.maxWords);
+  localStorage.setItem("accent", cfg.accent);
+  document.documentElement.style.setProperty("--accent", cfg.accent);
+  closeSettings();
+  alert("Configuración guardada.");
+}
+</script>
+</body>
+</html>
