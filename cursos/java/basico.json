@@ -1,0 +1,17 @@
+{
+  "id": "java-basico",
+  "lenguaje": "Java",
+  "dificultad": "básico",
+  "lecciones": [
+    { "id": "java-l1", "titulo": "Variables", "contenido": "En Java hay que declarar el tipo: int x = 5; String nombre = \"Ana\"; boolean activo = true;", "ejercicio": { "pregunta": "¿Cuál es una declaración válida en Java?", "opciones": ["x = 5", "int x = 5;", "let x = 5"], "correcta": 1, "puntos": 100 } },
+    { "id": "java-l2", "titulo": "Tipos primitivos", "contenido": "Tipos primitivos: int, long, float, double, char, boolean, byte, short.", "ejercicio": { "pregunta": "¿Qué tipo almacena verdadero/falso?", "opciones": ["int", "boolean", "char"], "correcta": 1, "puntos": 100 } },
+    { "id": "java-l3", "titulo": "Métodos", "contenido": "Un método se declara con tipo de retorno, nombre y parámetros: public int sumar(int a, int b) { return a + b; }", "ejercicio": { "pregunta": "¿Qué palabra clave indica que un método no devuelve nada?", "opciones": ["null", "void", "empty"], "correcta": 1, "puntos": 100 } },
+    { "id": "java-l4", "titulo": "Clases y objetos", "contenido": "Una clase es una plantilla. Un objeto es una instancia creada con new: Persona p = new Persona();", "ejercicio": { "pregunta": "¿Qué palabra clave crea un objeto?", "opciones": ["new", "create", "make"], "correcta": 0, "puntos": 100 } },
+    { "id": "java-l5", "titulo": "Condicionales", "contenido": "Se usa if / else if / else. También switch para múltiples casos sobre una variable.", "ejercicio": { "pregunta": "¿Qué estructura maneja múltiples casos sobre una variable?", "opciones": ["switch", "loop", "case"], "correcta": 0, "puntos": 100 } },
+    { "id": "java-l6", "titulo": "Bucles", "contenido": "for (int i = 0; i < 10; i++) { ... } while (condicion) { ... } do { ... } while (condicion);", "ejercicio": { "pregunta": "¿Qué bucle ejecuta el cuerpo al menos una vez?", "opciones": ["for", "while", "do-while"], "correcta": 2, "puntos": 100 } },
+    { "id": "java-l7", "titulo": "Arrays", "contenido": "Un array se declara con corchetes: int[] nums = {1, 2, 3}; Se accede por índice: nums[0].", "ejercicio": { "pregunta": "¿Cómo se accede al primer elemento de nums?", "opciones": ["nums[1]", "nums[0]", "nums.first()"], "correcta": 1, "puntos": 100 } },
+    { "id": "java-l8", "titulo": "Strings", "contenido": "String es una clase. Métodos comunes: length(), charAt(), substring(), equals(), toUpperCase().", "ejercicio": { "pregunta": "¿Qué método devuelve la longitud de un String?", "opciones": ["size()", "length()", "count()"], "correcta": 1, "puntos": 100 } },
+    { "id": "java-l9", "titulo": "Herencia", "contenido": "Una clase hija hereda de la padre con extends: class Perro extends Animal { ... }. Reutiliza campos y métodos.", "ejercicio": { "pregunta": "¿Qué palabra clave indica herencia en Java?", "opciones": ["implements", "extends", "inherits"], "correcta": 1, "puntos": 100 } },
+    { "id": "java-l10", "titulo": "Excepciones", "contenido": "Se usa try / catch / finally. catch captura la excepción, finally se ejecuta siempre.", "ejercicio": { "pregunta": "¿Qué bloque captura una excepción?", "opciones": ["except", "catch", "error"], "correcta": 1, "puntos": 100 } }
+  ]
+}
