@@ -1,0 +1,90 @@
+{
+  "id": "js-basico",
+  "lenguaje": "JavaScript",
+  "dificultad": "básico",
+  "lecciones": [
+    {
+      "id": "js-l1",
+      "titulo": "Variables y tipos de datos",
+      "explicacion": "En JavaScript las variables se declaran con let o const. const se usa cuando el valor no va a cambiar; let cuando sí puede cambiar. Evita var en código moderno porque tiene un alcance menos predecible.\n\nJavaScript tiene tipos primitivos: string (texto), number (números enteros y decimales), boolean (true/false), null (ausencia intencional de valor), undefined (valor no asignado), symbol y bigint. Además existen tipos compuestos como objetos y arrays.\n\nEl tipo de una variable se puede consultar con typeof. JavaScript es de tipado dinámico: una misma variable puede cambiar de tipo durante la ejecución, aunque no es recomendable abusar de ello.",
+      "ejemplos": [
+        { "codigo": "const nombre = 'Ana';", "descripcion": "Constante de tipo string" },
+        { "codigo": "let edad = 25;", "descripcion": "Variable numérica que puede cambiar" },
+        { "codigo": "let activo = true;", "descripcion": "Booleano" },
+        { "codigo": "console.log(typeof edad); // 'number'", "descripcion": "Consultar el tipo" }
+      ],
+      "preguntas": [
+        { "pregunta": "¿Qué declaración crea una constante?", "opciones": ["let x = 5", "const x = 5", "var x = 5"], "correcta": 1, "puntos": 50 },
+        { "pregunta": "¿Qué tipo es el valor true?", "opciones": ["string", "number", "boolean"], "correcta": 2, "puntos": 50 },
+        { "pregunta": "¿Qué operador consulta el tipo de una variable?", "opciones": ["type()", "typeof", "getType"], "correcta": 1, "puntos": 50 },
+        { "pregunta": "¿Qué valor representa ausencia intencional?", "opciones": ["undefined", "null", "false"], "correcta": 1, "puntos": 50 }
+      ]
+    },
+    {
+      "id": "js-l2",
+      "titulo": "Funciones y ámbito",
+      "explicacion": "Una función es un bloque de código reutilizable. Se puede declarar con function nombre(parametros) { ... } o como función flecha: const nombre = (parametros) => { ... }.\n\nLas funciones flecha no tienen su propio this, lo heredan del contexto donde se definen. Son ideales para callbacks y funciones cortas.\n\nEl ámbito (scope) determina dónde vive una variable. Con let y const el ámbito es de bloque (dentro de llaves). Con var el ámbito es de función. Las variables declaradas dentro de una función no son accesibles desde fuera.\n\nLas funciones pueden recibir parámetros con valores por defecto: function saludar(nombre = 'mundo') { ... }.",
+      "ejemplos": [
+        { "codigo": "function sumar(a, b) { return a + b; }", "descripcion": "Función clásica" },
+        { "codigo": "const restar = (a, b) => a - b;", "descripcion": "Función flecha" },
+        { "codigo": "function saludar(nombre = 'mundo') { return 'Hola ' + nombre; }", "descripcion": "Parámetro por defecto" }
+      ],
+      "preguntas": [
+        { "pregunta": "¿Cuál es una función flecha válida?", "opciones": ["const f = () => {}", "function f() => {}", "const f = function() {} =>"], "correcta": 0, "puntos": 50 },
+        { "pregunta": "¿Qué palabra clave devuelve un valor de una función?", "opciones": ["yield", "return", "break"], "correcta": 1, "puntos": 50 },
+        { "pregunta": "¿Qué ámbito tienen let y const?", "opciones": ["función", "bloque", "global siempre"], "correcta": 1, "puntos": 50 },
+        { "pregunta": "¿Qué hace una función flecha con this?", "opciones": ["Lo crea propio", "Lo hereda del contexto", "Lo ignora"], "correcta": 1, "puntos": 50 }
+      ]
+    },
+    {
+      "id": "js-l3",
+      "titulo": "Arrays y objetos",
+      "explicacion": "Un array es una lista ordenada de valores. Se declara con corchetes: const arr = [1, 2, 3]. Se accede por índice empezando en 0. Tiene métodos como push (añadir al final), pop (quitar del final), map (transformar), filter (filtrar) y reduce (acumular).\n\nUn objeto es una colección de pares clave-valor. Se declara con llaves: const persona = { nombre: 'Ana', edad: 25 }. Se accede con persona.nombre o persona['nombre'].\n\nLos objetos y arrays son tipos de referencia: cuando se asignan a otra variable, ambas apuntan al mismo valor en memoria. Esto es importante para entender por qué modificar uno afecta al otro.",
+      "ejemplos": [
+        { "codigo": "const nums = [1, 2, 3]; nums.push(4);", "descripcion": "Añadir al final" },
+        { "codigo": "const dobles = nums.map(n => n * 2);", "descripcion": "Transformar cada elemento" },
+        { "codigo": "const persona = { nombre: 'Ana', edad: 25 };", "descripcion": "Objeto literal" },
+        { "codigo": "console.log(persona.nombre); // 'Ana'", "descripcion": "Acceso por punto" }
+      ],
+      "preguntas": [
+        { "pregunta": "¿Qué método añade un elemento al final de un array?", "opciones": ["pop()", "push()", "shift()"], "correcta": 1, "puntos": 50 },
+        { "pregunta": "¿Qué método transforma cada elemento de un array?", "opciones": ["filter()", "map()", "reduce()"], "correcta": 1, "puntos": 50 },
+        { "pregunta": "¿Cómo se accede a la propiedad nombre de un objeto persona?", "opciones": ["persona->nombre", "persona.nombre", "persona::nombre"], "correcta": 1, "puntos": 50 },
+        { "pregunta": "¿Desde qué índice empiezan los arrays en JS?", "opciones": ["0", "1", "-1"], "correcta": 0, "puntos": 50 }
+      ]
+    },
+    {
+      "id": "js-l4",
+      "titulo": "Control de flujo y bucles",
+      "explicacion": "Las estructuras condicionales permiten ejecutar código según una condición. Se usa if / else if / else. También existe el operador ternario: condicion ? valorSiTrue : valorSiFalse.\n\nLos bucles repiten código. for se usa cuando sabes cuántas veces; while cuando depende de una condición; for...of itera sobre valores de un iterable (arrays, strings); for...in itera sobre claves de un objeto.\n\nbreak sale del bucle antes de terminar y continue salta a la siguiente iteración. Estas palabras clave son útiles para controlar el flujo dentro de bucles.",
+      "ejemplos": [
+        { "codigo": "if (edad >= 18) { console.log('adulto'); } else { console.log('menor'); }", "descripcion": "Condicional clásico" },
+        { "codigo": "const msg = edad >= 18 ? 'adulto' : 'menor';", "descripcion": "Operador ternario" },
+        { "codigo": "for (let i = 0; i < 5; i++) { console.log(i); }", "descripcion": "Bucle for" },
+        { "codigo": "for (const n of [1, 2, 3]) { console.log(n); }", "descripcion": "for...of sobre valores" }
+      ],
+      "preguntas": [
+        { "pregunta": "¿Qué devuelve 5 > 3 ? 'sí' : 'no'?", "opciones": ["'no'", "'sí'", "true"], "correcta": 1, "puntos": 50 },
+        { "pregunta": "¿Qué bucle itera sobre los valores de un array?", "opciones": ["for...in", "for...of", "while"], "correcta": 1, "puntos": 50 },
+        { "pregunta": "¿Qué palabra sale de un bucle antes de terminar?", "opciones": ["continue", "break", "exit"], "correcta": 1, "puntos": 50 },
+        { "pregunta": "¿Qué palabra salta a la siguiente iteración?", "opciones": ["break", "continue", "skip"], "correcta": 1, "puntos": 50 }
+      ]
+    },
+    {
+      "id": "js-l5",
+      "titulo": "DOM, eventos y asincronía",
+      "explicacion": "El DOM (Document Object Model) es la representación en memoria del HTML. JavaScript puede leerlo y modificarlo. document.getElementById('id') obtiene un elemento por su id; document.querySelector('selector') usa selectores CSS.\n\nLos eventos permiten reaccionar a acciones del usuario. addEventListener('click', fn) registra una función que se ejecuta al hacer clic. Es la forma recomendada frente a onclick.\n\nJavaScript es de un solo hilo pero asíncrono. Las promesas representan valores futuros. async/await permite escribir código asíncrono de forma lineal. fetch() devuelve una promesa que resuelve con la respuesta HTTP.",
+      "ejemplos": [
+        { "codigo": "const btn = document.getElementById('btn');", "descripcion": "Obtener elemento por id" },
+        { "codigo": "btn.addEventListener('click', () => alert('hola'));", "descripcion": "Escuchar un evento" },
+        { "codigo": "async function cargar() { const r = await fetch('url'); const data = await r.json(); }", "descripcion": "Fetch con async/await" }
+      ],
+      "preguntas": [
+        { "pregunta": "¿Qué método obtiene un elemento por su id?", "opciones": ["querySelectorAll()", "getElementById()", "createElement()"], "correcta": 1, "puntos": 50 },
+        { "pregunta": "¿Qué método añade un escuchador de eventos?", "opciones": ["onEvent()", "addEventListener()", "listen()"], "correcta": 1, "puntos": 50 },
+        { "pregunta": "¿Qué palabra clave convierte una función en asíncrona?", "opciones": ["await", "async", "promise"], "correcta": 1, "puntos": 50 },
+        { "pregunta": "¿Qué devuelve fetch()?", "opciones": ["Un objeto", "Una promesa", "Un string"], "correcta": 1, "puntos": 50 }
+      ]
+    }
+  ]
+}
