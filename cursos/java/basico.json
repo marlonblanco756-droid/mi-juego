@@ -1,0 +1,92 @@
+{
+  "id": "java-basico",
+  "lenguaje": "Java",
+  "dificultad": "básico",
+  "lecciones": [
+    {
+      "id": "java-l1",
+      "titulo": "Variables y tipos primitivos",
+      "explicacion": "En Java hay que declarar el tipo de cada variable: int x = 5; String nombre = \"Ana\"; boolean activo = true;. El tipo no cambia durante la ejecución.\n\nLos tipos primitivos son: byte, short, int, long (enteros), float, double (decimales), char (carácter) y boolean (true/false). double tiene más precisión que float.\n\nLos tipos de referencia incluyen String, arrays y objetos. String es inmutable: sus métodos devuelven nuevas cadenas.\n\nLas constantes se declaran con final: final int MAX = 100;.",
+      "ejemplos": [
+        { "codigo": "int edad = 25;", "descripcion": "Entero" },
+        { "codigo": "double pi = 3.14;", "descripcion": "Decimal" },
+        { "codigo": "boolean activo = true;", "descripcion": "Booleano" },
+        { "codigo": "final int MAX = 100;", "descripcion": "Constante" }
+      ],
+      "preguntas": [
+        { "pregunta": "¿Cuál es una declaración válida en Java?", "opciones": ["x = 5", "int x = 5;", "let x = 5"], "correcta": 1, "puntos": 50 },
+        { "pregunta": "¿Qué tipo almacena verdadero/falso?", "opciones": ["int", "boolean", "char"], "correcta": 1, "puntos": 50 },
+        { "pregunta": "¿Qué tipo tiene más precisión decimal?", "opciones": ["float", "double", "int"], "correcta": 1, "puntos": 50 },
+        { "pregunta": "¿Qué palabra declara una constante?", "opciones": ["const", "final", "static"], "correcta": 1, "puntos": 50 }
+      ]
+    },
+    {
+      "id": "java-l2",
+      "titulo": "Métodos y clases",
+      "explicacion": "Un método se declara con modificador de acceso, tipo de retorno, nombre y parámetros: public int sumar(int a, int b) { return a + b; }. Si no devuelve nada, el tipo es void.\n\nUna clase es una plantilla que agrupa datos (campos) y comportamiento (métodos). Un objeto es una instancia creada con new: Persona p = new Persona();.\n\nEl constructor inicializa el objeto y tiene el mismo nombre que la clase. Se puede sobrecargar: varios constructores con distintos parámetros.\n\nLa herencia permite reutilizar código: class Perro extends Animal { ... }. La clase hija hereda campos y métodos públicos/protegidos.",
+      "ejemplos": [
+        { "codigo": "public int sumar(int a, int b) { return a + b; }", "descripcion": "Método" },
+        { "codigo": "public void saludar() { System.out.println(\"Hola\"); }", "descripcion": "Método void" },
+        { "codigo": "Persona p = new Persona();", "descripcion": "Crear objeto" },
+        { "codigo": "class Perro extends Animal { }", "descripcion": "Herencia" }
+      ],
+      "preguntas": [
+        { "pregunta": "¿Qué tipo indica que un método no devuelve nada?", "opciones": ["null", "void", "empty"], "correcta": 1, "puntos": 50 },
+        { "pregunta": "¿Qué palabra crea un objeto?", "opciones": ["new", "create", "make"], "correcta": 0, "puntos": 50 },
+        { "pregunta": "¿Qué palabra indica herencia?", "opciones": ["implements", "extends", "inherits"], "correcta": 1, "puntos": 50 },
+        { "pregunta": "¿Cómo se llama el método que inicializa un objeto?", "opciones": ["init", "constructor", "builder"], "correcta": 1, "puntos": 50 }
+      ]
+    },
+    {
+      "id": "java-l3",
+      "titulo": "Control de flujo y bucles",
+      "explicacion": "Las condicionales usan if / else if / else. switch permite múltiples casos sobre una variable: switch (dia) { case 1: ... break; default: ... }.\n\nLos bucles son for, while y do-while. for (int i = 0; i < 10; i++) repite 10 veces. while (condicion) repite mientras sea verdadera. do-while ejecuta el cuerpo al menos una vez.\n\nbreak sale del bucle, continue salta a la siguiente iteración.\n\nEl for-each (for (int n : nums)) recorre arrays y colecciones de forma limpia.",
+      "ejemplos": [
+        { "codigo": "if (edad >= 18) { System.out.println(\"adulto\"); }", "descripcion": "Condicional" },
+        { "codigo": "switch (dia) { case 1: System.out.println(\"Lunes\"); break; }", "descripcion": "Switch" },
+        { "codigo": "for (int i = 0; i < 5; i++) { }", "descripcion": "For" },
+        { "codigo": "for (int n : nums) { System.out.println(n); }", "descripcion": "For-each" }
+      ],
+      "preguntas": [
+        { "pregunta": "¿Qué estructura maneja múltiples casos sobre una variable?", "opciones": ["switch", "loop", "case"], "correcta": 0, "puntos": 50 },
+        { "pregunta": "¿Qué bucle ejecuta el cuerpo al menos una vez?", "opciones": ["for", "while", "do-while"], "correcta": 2, "puntos": 50 },
+        { "pregunta": "¿Qué palabra sale de un bucle?", "opciones": ["continue", "break", "exit"], "correcta": 1, "puntos": 50 },
+        { "pregunta": "¿Qué bucle recorre arrays de forma limpia?", "opciones": ["for-each", "while", "do-while"], "correcta": 0, "puntos": 50 }
+      ]
+    },
+    {
+      "id": "java-l4",
+      "titulo": "Arrays, Strings y colecciones",
+      "explicacion": "Un array es una colección de tamaño fijo: int[] nums = {1, 2, 3};. Se accede por índice desde 0. Su longitud se consulta con nums.length.\n\nString es una clase con muchos métodos: length(), charAt(), substring(), equals(), toUpperCase(), split(), contains(). Comparar cadenas se hace con equals(), no con ==.\n\nLas colecciones (ArrayList, HashMap, HashSet) son más flexibles que los arrays. ArrayList<String> lista = new ArrayList<>(); con métodos add, get, remove, size.\n\nHashMap<K, V> guarda pares clave-valor con put, get, containsKey.",
+      "ejemplos": [
+        { "codigo": "int[] nums = {1, 2, 3};", "descripcion": "Array" },
+        { "codigo": "String s = \"Hola\"; s.length();", "descripcion": "Método de String" },
+        { "codigo": "ArrayList<String> lista = new ArrayList<>(); lista.add(\"a\");", "descripcion": "ArrayList" },
+        { "codigo": "HashMap<String, Integer> map = new HashMap<>(); map.put(\"a\", 1);", "descripcion": "HashMap" }
+      ],
+      "preguntas": [
+        { "pregunta": "¿Cómo se accede al primer elemento de nums?", "opciones": ["nums[1]", "nums[0]", "nums.first()"], "correcta": 1, "puntos": 50 },
+        { "pregunta": "¿Qué método devuelve la longitud de un String?", "opciones": ["size()", "length()", "count()"], "correcta": 1, "puntos": 50 },
+        { "pregunta": "¿Cómo se comparan dos Strings por contenido?", "opciones": ["==", "equals()", "compare()"], "correcta": 1, "puntos": 50 },
+        { "pregunta": "¿Qué colección guarda pares clave-valor?", "opciones": ["ArrayList", "HashMap", "HashSet"], "correcta": 1, "puntos": 50 }
+      ]
+    },
+    {
+      "id": "java-l5",
+      "titulo": "Excepciones y entrada/salida",
+      "explicacion": "Las excepciones se manejan con try / catch / finally. try contiene el código que puede fallar; catch captura la excepción; finally se ejecuta siempre.\n\nLas excepciones pueden lanzarse con throw: throw new IllegalArgumentException(\"error\");. Los métodos que pueden lanzar excepciones checked las declaran con throws.\n\nSystem.out.println imprime en consola. System.out.printf formatea. Scanner lee entrada del usuario: Scanner sc = new Scanner(System.in); int n = sc.nextInt();.\n\nBuenas prácticas: capturar excepciones específicas, no vaciar el catch, cerrar recursos con try-with-resources.",
+      "ejemplos": [
+        { "codigo": "try { int x = 1/0; } catch (ArithmeticException e) { System.out.println(\"error\"); }", "descripcion": "Try/catch" },
+        { "codigo": "throw new IllegalArgumentException(\"dato inválido\");", "descripcion": "Lanzar excepción" },
+        { "codigo": "Scanner sc = new Scanner(System.in); int n = sc.nextInt();", "descripcion": "Leer entrada" },
+        { "codigo": "System.out.printf(\"Hola %s%n\", nombre);", "descripcion": "Imprimir formateado" }
+      ],
+      "preguntas": [
+        { "pregunta": "¿Qué bloque captura una excepción?", "opciones": ["except", "catch", "error"], "correcta": 1, "puntos": 50 },
+        { "pregunta": "¿Qué palabra lanza una excepción?", "opciones": ["raise", "throw", "error"], "correcta": 1, "puntos": 50 },
+        { "pregunta": "¿Qué clase lee entrada del usuario?", "opciones": ["Reader", "Scanner", "Input"], "correcta": 1, "puntos": 50 },
+        { "pregunta": "¿Qué bloque se ejecuta siempre?", "opciones": ["catch", "finally", "end"], "correcta": 1, "puntos": 50 }
+      ]
+    }
+  ]
+}
