@@ -1,0 +1,91 @@
+{
+  "id": "python-basico",
+  "lenguaje": "Python",
+  "dificultad": "básico",
+  "lecciones": [
+    {
+      "id": "py-l1",
+      "titulo": "Variables y tipos",
+      "explicacion": "En Python no se declara el tipo de una variable: se asigna directamente y el tipo se infiere en tiempo de ejecución. Por ejemplo: x = 5 crea un entero, nombre = 'Ana' crea una cadena.\n\nLos tipos básicos son int (enteros), float (decimales), str (cadenas), bool (True/False) y None (ausencia de valor). Se puede consultar el tipo con type(x).\n\nPython es de tipado dinámico pero fuerte: no convierte tipos automáticamente en operaciones. '5' + 5 da error; hay que convertir con int('5') o str(5).\n\nLas variables pueden reasignarse a otro tipo sin problema, aunque por claridad se recomienda mantener un tipo consistente.",
+      "ejemplos": [
+        { "codigo": "x = 5", "descripcion": "Entero" },
+        { "codigo": "pi = 3.14", "descripcion": "Float" },
+        { "codigo": "nombre = 'Ana'", "descripcion": "Cadena" },
+        { "codigo": "print(type(x))  # <class 'int'>", "descripcion": "Consultar tipo" }
+      ],
+      "preguntas": [
+        { "pregunta": "¿Cuál es una declaración válida en Python?", "opciones": ["let x = 5", "x = 5", "const x = 5"], "correcta": 1, "puntos": 50 },
+        { "pregunta": "¿Qué tipo es 3.14?", "opciones": ["int", "float", "str"], "correcta": 1, "puntos": 50 },
+        { "pregunta": "¿Qué función consulta el tipo de un valor?", "opciones": ["typeof()", "type()", "kind()"], "correcta": 1, "puntos": 50 },
+        { "pregunta": "¿Qué valor representa ausencia de valor?", "opciones": ["null", "None", "nil"], "correcta": 1, "puntos": 50 }
+      ]
+    },
+    {
+      "id": "py-l2",
+      "titulo": "Funciones y ámbito",
+      "explicacion": "Las funciones se definen con def nombre(parametros): y el cuerpo va indentado con 4 espacios. return devuelve un valor; si no hay return, la función devuelve None.\n\nLos parámetros pueden tener valores por defecto: def saludar(nombre='mundo'):. También se pueden pasar argumentos por nombre al llamar: saludar(nombre='Ana').\n\nEl ámbito de una variable es la función donde se define. Las variables globales se declaran fuera de funciones; para modificarlas dentro de una función se usa global.\n\nLas funciones son objetos de primera clase: se pueden pasar como argumentos, devolver desde otras funciones y asignar a variables.",
+      "ejemplos": [
+        { "codigo": "def sumar(a, b):\n    return a + b", "descripcion": "Función simple" },
+        { "codigo": "def saludar(nombre='mundo'):\n    return f'Hola {nombre}'", "descripcion": "Parámetro por defecto" },
+        { "codigo": "print(sumar(2, 3))  # 5", "descripcion": "Llamada" }
+      ],
+      "preguntas": [
+        { "pregunta": "¿Qué palabra clave define una función?", "opciones": ["func", "def", "function"], "correcta": 1, "puntos": 50 },
+        { "pregunta": "¿Qué devuelve una función sin return?", "opciones": ["0", "None", "False"], "correcta": 1, "puntos": 50 },
+        { "pregunta": "¿Cómo se llama a una función con argumento por nombre?", "opciones": ["saludar(nombre='Ana')", "saludar->nombre='Ana'", "saludar: nombre='Ana'"], "correcta": 0, "puntos": 50 },
+        { "pregunta": "¿Qué palabra permite modificar una variable global dentro de una función?", "opciones": ["global", "extern", "public"], "correcta": 0, "puntos": 50 }
+      ]
+    },
+    {
+      "id": "py-l3",
+      "titulo": "Listas, tuplas y diccionarios",
+      "explicacion": "Una lista es una colección ordenada y mutable: [1, 2, 3]. Se accede por índice desde 0. Métodos comunes: append (añadir al final), pop (quitar), sort (ordenar).\n\nUna tupla es como una lista pero inmutable: (1, 2, 3). Se usa cuando los datos no deben cambiar.\n\nUn diccionario guarda pares clave-valor: {'nombre': 'Ana', 'edad': 25}. Se accede con d['clave'] o d.get('clave'). Los diccionarios son mutables y muy usados para representar datos estructurados.\n\nSe puede iterar sobre listas con for x in lista y sobre diccionarios con for k, v in d.items().",
+      "ejemplos": [
+        { "codigo": "nums = [1, 2, 3]\nnums.append(4)", "descripcion": "Lista mutable" },
+        { "codigo": "t = (1, 2, 3)", "descripcion": "Tupla inmutable" },
+        { "codigo": "d = {'nombre': 'Ana', 'edad': 25}", "descripcion": "Diccionario" },
+        { "codigo": "for k, v in d.items():\n    print(k, v)", "descripcion": "Iterar diccionario" }
+      ],
+      "preguntas": [
+        { "pregunta": "¿Qué método añade al final de una lista?", "opciones": ["push()", "append()", "add()"], "correcta": 1, "puntos": 50 },
+        { "pregunta": "¿Qué tipo es inmutable?", "opciones": ["list", "tuple", "dict"], "correcta": 1, "puntos": 50 },
+        { "pregunta": "¿Cómo se declara un diccionario vacío?", "opciones": ["[]", "{}", "()"], "correcta": 1, "puntos": 50 },
+        { "pregunta": "¿Qué método itera pares clave-valor de un diccionario?", "opciones": ["keys()", "values()", "items()"], "correcta": 2, "puntos": 50 }
+      ]
+    },
+    {
+      "id": "py-l4",
+      "titulo": "Control de flujo y bucles",
+      "explicacion": "Las condicionales usan if / elif / else. La indentación es obligatoria y define los bloques. No hay llaves como en otros lenguajes.\n\nLos bucles son for y while. for recorre iterables: for i in range(5): ejecuta 5 veces. while repite mientras la condición sea verdadera.\n\nbreak sale del bucle, continue salta a la siguiente iteración. La función range(inicio, fin, paso) genera secuencias numéricas.\n\nPython permite compresiones de listas: [x*2 for x in range(5)] crea una lista transformada en una línea.",
+      "ejemplos": [
+        { "codigo": "if edad >= 18:\n    print('adulto')\nelse:\n    print('menor')", "descripcion": "Condicional" },
+        { "codigo": "for i in range(5):\n    print(i)", "descripcion": "Bucle for" },
+        { "codigo": "while n > 0:\n    n -= 1", "descripcion": "Bucle while" },
+        { "codigo": "dobles = [x*2 for x in range(5)]", "descripcion": "Comprensión de listas" }
+      ],
+      "preguntas": [
+        { "pregunta": "¿Qué palabra se usa para else if en Python?", "opciones": ["elseif", "elif", "else if"], "correcta": 1, "puntos": 50 },
+        { "pregunta": "¿Qué función genera una secuencia numérica?", "opciones": ["range()", "seq()", "list()"], "correcta": 0, "puntos": 50 },
+        { "pregunta": "¿Qué palabra sale de un bucle?", "opciones": ["continue", "break", "exit"], "correcta": 1, "puntos": 50 },
+        { "pregunta": "¿Qué define los bloques en Python?", "opciones": ["llaves {}", "indentación", "punto y coma"], "correcta": 1, "puntos": 50 }
+      ]
+    },
+    {
+      "id": "py-l5",
+      "titulo": "Módulos, errores y strings",
+      "explicacion": "Los módulos permiten organizar código. import modulo importa todo el módulo; from modulo import funcion importa solo una función. La biblioteca estándar de Python es muy amplia: math, random, json, os, datetime, etc.\n\nLos errores se manejan con try / except / finally. try contiene el código que puede fallar; except captura la excepción; finally se ejecuta siempre.\n\nLas cadenas tienen muchos métodos: upper(), lower(), strip(), split(), join(), replace(), startswith(), endswith(). También se pueden formatear con f-strings: f'Hola {nombre}'.",
+      "ejemplos": [
+        { "codigo": "import math\nprint(math.sqrt(16))", "descripcion": "Importar módulo" },
+        { "codigo": "from random import randint\nprint(randint(1, 10))", "descripcion": "Importar función" },
+        { "codigo": "try:\n    x = int('abc')\nexcept ValueError:\n    print('error')", "descripcion": "Manejo de errores" },
+        { "codigo": "nombre = 'Ana'\nprint(f'Hola {nombre}')", "descripcion": "f-string" }
+      ],
+      "preguntas": [
+        { "pregunta": "¿Qué palabra clave importa un módulo?", "opciones": ["include", "import", "require"], "correcta": 1, "puntos": 50 },
+        { "pregunta": "¿Qué bloque captura errores?", "opciones": ["catch", "except", "error"], "correcta": 1, "puntos": 50 },
+        { "pregunta": "¿Qué método convierte una cadena a mayúsculas?", "opciones": ["toUpper()", "upper()", "uppercase()"], "correcta": 1, "puntos": 50 },
+        { "pregunta": "¿Qué prefijo usan las f-strings?", "opciones": ["s'...'", "f'...'", "format'...'"], "correcta": 1, "puntos": 50 }
+      ]
+    }
+  ]
+}
