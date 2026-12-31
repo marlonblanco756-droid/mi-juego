@@ -1,0 +1,90 @@
+{
+  "id": "css-basico",
+  "lenguaje": "CSS",
+  "dificultad": "básico",
+  "lecciones": [
+    {
+      "id": "css-l1",
+      "titulo": "Selectores y especificidad",
+      "explicacion": "Un selector elige los elementos a estilizar. Los básicos son: etiqueta (p), clase (.clase), id (#id), atributo ([type='text']) y universal (*).\n\nSe pueden combinar: p.clase selecciona párrafos con esa clase; div > p selecciona hijos directos; div p selecciona descendientes.\n\nLa especificidad determina qué regla gana cuando hay conflicto: id > clase > etiqueta. Los estilos en línea tienen más prioridad que cualquier selector. !important fuerza una regla pero se debe evitar.\n\nLas pseudo-clases (:hover, :focus, :first-child) y pseudo-elementos (::before, ::after) amplían los selectores.",
+      "ejemplos": [
+        { "codigo": "p { color: blue; }", "descripcion": "Selector de etiqueta" },
+        { "codigo": ".destacado { font-weight: bold; }", "descripcion": "Selector de clase" },
+        { "codigo": "#titulo { font-size: 32px; }", "descripcion": "Selector de id" },
+        { "codigo": "a:hover { color: red; }", "descripcion": "Pseudo-clase" }
+      ],
+      "preguntas": [
+        { "pregunta": "¿Qué selector elige un elemento por su id?", "opciones": [".id", "#id", "*id"], "correcta": 1, "puntos": 50 },
+        { "pregunta": "¿Qué selector tiene más especificidad?", "opciones": ["etiqueta", "clase", "id"], "correcta": 2, "puntos": 50 },
+        { "pregunta": "¿Qué pseudo-clase aplica al pasar el ratón?", "opciones": [":hover", ":focus", ":active"], "correcta": 0, "puntos": 50 },
+        { "pregunta": "¿Qué símbolo selecciona todos los elementos?", "opciones": ["#", ".", "*"], "correcta": 2, "puntos": 50 }
+      ]
+    },
+    {
+      "id": "css-l2",
+      "titulo": "Color, tipografía y texto",
+      "explicacion": "color cambia el color del texto. background-color cambia el fondo. Los colores pueden ser nombres (red), hexadecimales (#ff0000), rgb() o hsl().\n\nLas propiedades de tipografía incluyen font-family (fuente), font-size (tamaño), font-weight (grosor: normal, bold o números 100-900), font-style (italic) y line-height (interlineado).\n\ntext-align alinea el texto (left, center, right, justify). text-decoration añade o quita subrayado. text-transform cambia mayúsculas/minúsculas.\n\nLas unidades de tamaño más usadas son px (fijo), rem (relativo al root), em (relativo al padre) y % (relativo al contenedor).",
+      "ejemplos": [
+        { "codigo": "body { color: #333; background: #fff; }", "descripcion": "Color y fondo" },
+        { "codigo": "h1 { font-size: 2rem; font-weight: 700; }", "descripcion": "Tipografía" },
+        { "codigo": "p { line-height: 1.6; text-align: justify; }", "descripcion": "Texto" },
+        { "codigo": "a { text-decoration: none; }", "descripcion": "Quitar subrayado" }
+      ],
+      "preguntas": [
+        { "pregunta": "¿Qué propiedad cambia el color del texto?", "opciones": ["background", "color", "text-color"], "correcta": 1, "puntos": 50 },
+        { "pregunta": "¿Qué propiedad define el grosor de la fuente?", "opciones": ["font-size", "font-weight", "font-style"], "correcta": 1, "puntos": 50 },
+        { "pregunta": "¿Qué unidad es relativa al tamaño raíz?", "opciones": ["px", "rem", "vh"], "correcta": 1, "puntos": 50 },
+        { "pregunta": "¿Qué propiedad quita el subrayado de un enlace?", "opciones": ["text-style", "text-decoration", "underline"], "correcta": 1, "puntos": 50 }
+      ]
+    },
+    {
+      "id": "css-l3",
+      "titulo": "Modelo de caja",
+      "explicacion": "Todo elemento HTML es una caja con cuatro capas: contenido, padding (espacio interior), border (borde) y margin (espacio exterior).\n\nbox-sizing: border-box hace que width y height incluyan padding y border, lo que facilita el diseño. Sin esto, el valor por defecto es content-box.\n\nmargin puede ser auto para centrar horizontalmente un bloque con ancho fijo. Los márgenes verticales colapsan entre elementos adyacentes.\n\nborder-radius redondea las esquinas. box-shadow añade sombra. overflow controla qué pasa cuando el contenido desborda (hidden, scroll, auto).",
+      "ejemplos": [
+        { "codigo": ".caja { padding: 16px; border: 1px solid #ccc; margin: 8px; }", "descripcion": "Caja con padding, border y margin" },
+        { "codigo": "* { box-sizing: border-box; }", "descripcion": "Modelo de caja moderno" },
+        { "codigo": ".card { border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.2); }", "descripcion": "Bordes redondeados y sombra" }
+      ],
+      "preguntas": [
+        { "pregunta": "¿Qué propiedad es el espacio interior?", "opciones": ["margin", "padding", "border"], "correcta": 1, "puntos": 50 },
+        { "pregunta": "¿Qué propiedad es el espacio exterior?", "opciones": ["margin", "padding", "border"], "correcta": 0, "puntos": 50 },
+        { "pregunta": "¿Qué valor de box-sizing incluye padding y border en width?", "opciones": ["content-box", "border-box", "padding-box"], "correcta": 1, "puntos": 50 },
+        { "pregunta": "¿Qué propiedad redondea las esquinas?", "opciones": ["border-style", "border-radius", "corner-radius"], "correcta": 1, "puntos": 50 }
+      ]
+    },
+    {
+      "id": "css-l4",
+      "titulo": "Display, posición y layout",
+      "explicacion": "display define cómo se comporta un elemento: block (ocupa toda la línea), inline (solo su contenido), inline-block (mezcla), flex (Flexbox), grid (Grid), none (oculto).\n\nFlexbox (display: flex) alinea hijos en una dirección: row (por defecto) o column. Propiedades clave: justify-content (eje principal), align-items (eje cruzado), gap (espacio entre hijos).\n\nposition controla el posicionamiento: static (normal), relative (relativo a su posición), absolute (relativo al ancestro posicionado), fixed (fijo en la ventana), sticky (se queda al hacer scroll).\n\nz-index controla el orden de apilamiento cuando los elementos se superponen.",
+      "ejemplos": [
+        { "codigo": ".row { display: flex; justify-content: center; align-items: center; gap: 12px; }", "descripcion": "Flexbox centrado" },
+        { "codigo": ".fixed { position: fixed; top: 0; right: 0; }", "descripcion": "Posición fija" },
+        { "codigo": ".hidden { display: none; }", "descripcion": "Ocultar elemento" }
+      ],
+      "preguntas": [
+        { "pregunta": "¿Qué valor de display activa Flexbox?", "opciones": ["block", "flex", "inline"], "correcta": 1, "puntos": 50 },
+        { "pregunta": "¿Qué position se queda fijo en la ventana al hacer scroll?", "opciones": ["relative", "absolute", "fixed"], "correcta": 2, "puntos": 50 },
+        { "pregunta": "¿Qué propiedad alinea en el eje principal de Flexbox?", "opciones": ["align-items", "justify-content", "gap"], "correcta": 1, "puntos": 50 },
+        { "pregunta": "¿Qué propiedad controla el orden de apilamiento?", "opciones": ["order", "z-index", "layer"], "correcta": 1, "puntos": 50 }
+      ]
+    },
+    {
+      "id": "css-l5",
+      "titulo": "Responsive, variables y buenas prácticas",
+      "explicacion": "El diseño responsive adapta la página a distintos tamaños. Se usan media queries: @media (max-width: 600px) { ... } aplica estilos solo cuando se cumple la condición.\n\nLas unidades relativas (%, rem, em, vw, vh) son clave para responsive. Las imágenes pueden adaptarse con max-width: 100%; height: auto.\n\nLas variables CSS permiten definir valores reutilizables: :root { --color: #2563eb; } y luego color: var(--color). Facilitan temas y consistencia.\n\nBuenas prácticas: usar clases semánticas, evitar !important, mantener especificidad baja, organizar el CSS por componentes y usar transiciones suaves: transition: all .2s ease.",
+      "ejemplos": [
+        { "codigo": "@media (max-width: 600px) { .menu { display: none; } }", "descripcion": "Media query" },
+        { "codigo": ":root { --primary: #2563eb; }\n.btn { background: var(--primary); }", "descripcion": "Variables CSS" },
+        { "codigo": "img { max-width: 100%; height: auto; }", "descripcion": "Imagen responsive" },
+        { "codigo": ".btn { transition: background .2s ease; }", "descripcion": "Transición suave" }
+      ],
+      "preguntas": [
+        { "pregunta": "¿Qué regla se usa para estilos responsive?", "opciones": ["@media", "@query", "@responsive"], "correcta": 0, "puntos": 50 },
+        { "pregunta": "¿Qué pseudo-clase define variables globales?", "opciones": [":root", ":global", ":vars"], "correcta": 0, "puntos": 50 },
+        { "pregunta": "¿Qué función usa una variable CSS?", "opciones": ["var(--x)", "get(--x)", "value(--x)"], "correcta": 0, "puntos": 50 },
+        { "pregunta": "¿Qué propiedad suaviza cambios de estilo?", "opciones": ["animation", "transition", "transform"], "correcta": 1, "puntos": 50 }
+      ]
+    }
+  ]
+}
